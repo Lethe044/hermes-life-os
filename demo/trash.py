@@ -12,7 +12,7 @@ reads the affected store before and after, and what disappeared (rows with an
 id) is filed in trash.json as one entry per call and store. Covered: whole
 entries of tasks, notes, people, subscriptions, savings goals, debts,
 countdowns, supplies, time blocks, objectives, recipes, planned meals, trips,
-chores, expiry dates, routines, gift ideas, decisions and lists (including
+chores, expiry dates, routines, gift ideas, decisions, waiting list items, belongings, time capsules, wins, energy ratings and lists (including
 `clear_done_tasks`, `clear_checked_items`, `remove_list_items` and
 `delete_list`). Not covered: logged entries (use `undo_last_log`), parts of an
 entry (a key result, a packing item) and habits, goals, budgets, reminders and
@@ -52,14 +52,18 @@ WATCHED: Dict[str, tuple] = {
     "delete_project": ("projects",), "delete_waiting": ("waiting",),
     "delete_experiment": ("experiments",), "delete_tripwire": ("tripwires",),
     "delete_time_budget": ("timebudgets",),
+    "delete_wish": ("wishes",), "delete_belonging": ("belongings",), "delete_time_capsule": ("capsules",),
+    "delete_win": ("wins",), "delete_energy_entry": ("energy",),
 }
 NOUNS = {"tasks": "task", "notes": "note", "people": "person", "subscriptions": "subscription", "savings": "savings goal",
          "debts": "debt", "countdowns": "countdown", "supplies": "supply", "timeblocks": "time block", "okrs": "objective",
          "recipes": "recipe", "mealplan": "planned meal", "trips": "trip", "chores": "chore", "expiries": "expiry date",
          "routines": "routine", "gifts": "gift idea", "decisions": "decision", "lists": "list item", "priorities": "priority",
          "wheel": "life wheel check-in", "library": "library item", "inbox": "inbox item", "reviews": "weekly review", "cards": "flashcard", "networth": "account", "projects": "project", "waiting": "waiting item",
-         "experiments": "experiment", "tripwires": "tripwire", "timebudgets": "time budget"}
-_LABEL_KEYS = ("name", "title", "text", "idea", "what", "who", "symptom", "front", "week", "category")
+         "experiments": "experiment", "tripwires": "tripwire", "timebudgets": "time budget",
+         "wishes": "waiting list item", "belongings": "belonging", "capsules": "time capsule",
+         "wins": "win", "energy": "energy rating"}
+_LABEL_KEYS = ("name", "title", "text", "idea", "what", "who", "symptom", "front", "week", "category", "activity")
 
 
 def _storage():

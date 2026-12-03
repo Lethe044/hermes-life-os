@@ -49,16 +49,25 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | See the money picture | "what is my net worth?" | `get_net_worth` |
 | Move a big goal forward | "start a project: launch the website" | `add_project` |
 | Stop forgetting follow-ups | "I am waiting for a quote from the plumber" | `add_waiting` |
+| Think before buying | "put the camera on my waiting list" | `add_wish` |
+| Find where you put it | "where is my passport?" | `find_item` |
+| Track what you lent | "I lent Sam the drill, due back Friday" | `lend_item` |
+| Write to future you | "seal a letter for one year from now" | `add_time_capsule` |
+| Judge a subscription | "is my gym worth it?" | `get_subscription_value` |
+| Remember what went well | "log a win: I shipped the login page" | `log_win` |
+| See what drains you | "what gives me energy and what takes it?" | `get_energy_audit` |
+| Decide what to do now | "I have 30 minutes and I'm tired, what should I do?" | `suggest_next_task` |
+| Clear out old tasks | "which tasks have gone stale?" | `get_stale_tasks` |
 | Undo a mistake | "put the rent task back" | `restore_deleted` |
 | Understand yourself | "what affects my sleep?" | `get_correlations` |
 
-All 320 tools are listed in the [tool reference](docs/TOOLS.md).
+All 345 tools are listed in the [tool reference](docs/TOOLS.md).
 
 ## Contents
 
 - **Start here:** [What it does](#what-it-does) · [Architecture](#architecture) · [Quick start](#quick-start) · [Chat mode](#chat-mode)
 - **Your data:** [Encryption](#encryption-at-rest-optional) · [Automatic backups](#automatic-backups) · [Restore](#restore) · [Health check](#health-check-doctor) · [Data export](#data-export)
-- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
+- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
 - **Insights:** [Pattern detection](#pattern-detection) · [Life review](#life-review---the-flagship-retrospective-report) · [Dashboard](#dashboard)
 - **Connect:** [Telegram](#telegram-bot) · [Discord](#discord-bot) · [Slack](#slack-bot) · [Local REST API](#local-rest-api) · [Plugins](#plugin-system-add-your-own-tools-no-fork-required)
 - **Project:** [Project structure](#project-structure) · [What's new](#whats-new) · [Running tests](#running-tests)
@@ -624,6 +633,36 @@ recently deleted list.
   when one is short or over.
 - **Estimate accuracy**: how long finished tasks really took (from focus sessions with the same
   task name) against their estimate. With three such tasks the workload forecast scales by it.
+
+## Waiting List, Belongings, Time Capsules & Wins
+
+```
+"put a camera for 500 on my waiting list"        "I skipped the camera"
+"the passport is in the blue folder"             "where is my passport?"
+"I lent Sam the drill, due back Friday"          "who has my things?"
+"write me a letter to open in a year"            "is my gym worth it?"     "which tasks have gone stale?"
+"log a win: the demo went well"                  "the team meeting drained me"
+"I have 30 minutes and low energy, what now?"
+```
+
+- **Buy waiting list**: each item waits 14 days unless you say otherwise. When the wait is over it
+  shows in the agenda, nudges and week ahead. `decide_wish` with `bought` logs the expense
+  (`log_expense=false` if you already did); `skipped` counts toward the money not spent.
+- **Where things are**: saving an exact name again moves the thing and remembers up to 10 earlier
+  places or loans. A partial name never overwrites another thing. Loans past their date are nudged.
+- **Time capsules**: sealed until the opening date, up to 50 years away. Tool output shows only the
+  title and dates before then. This is a courtesy, not encryption: `capsules.json`, backups and
+  exports contain the text, so turn on [encryption](#encryption-at-rest-optional) to protect the file.
+- **Subscription value**: log the days you use a service. After four weeks of tracking you see the
+  cost per day of use, or that it went unused. A subscription with no logged use is never judged.
+- **Stale tasks**: undated tasks added long ago and tasks long overdue. Repeating tasks are left out.
+- **Wins journal**: one line per win, tagged and dated. `get_wins` with `days=365` is a ready brag
+  document for a review; the weekly review lists the week's wins.
+- **Energy audit**: rate activities from -2 to +2 as they happen. Only activities rated twice or
+  more are ranked, and the audit suggests following the worst drainer with the best charger.
+- **What to do now**: today's priorities first, then overdue, due soon and high priority work that
+  fits the minutes you give (30 minutes assumed without an estimate). Low energy favours short tasks,
+  high energy the big ones. Nothing is changed.
 
 ## Project Structure
 
@@ -2261,6 +2300,33 @@ Not medical or therapeutic advice - a reflection of your own patterns,
 phrased as a nudge, nothing more.
 
 ## What's New
+
+**v1.57.0 - Hold On, Look Back, Choose Well**
+- New **buy waiting list**: `add_wish` parks something you want for 14 days (or any wait you
+  choose). `get_wishes`, `decide_wish`, `update_wish` and `delete_wish` follow it up. Buying logs
+  the expense, skipping adds to a running total of money not spent.
+- New **where things are**: `save_item_location` and `find_item` answer "where did I put the
+  passport?", with earlier places kept. `lend_item`, `return_item`, `get_belongings` and
+  `delete_belonging` track who has what and what is overdue.
+- New **time capsules**: `add_time_capsule` seals a letter to your future self until a date;
+  `get_time_capsules`, `open_time_capsule` and `delete_time_capsule`. Lists, search, agenda and
+  trash never show the message. The seal is not encryption: data files and exports contain it.
+- New **subscription value**: `log_subscription_use` notes a day of use and
+  `get_subscription_value` shows the cost per day of use and which tracked subscriptions went
+  unused. Nothing is judged before four weeks of tracking.
+- New **stale tasks**: `get_stale_tasks` lists open tasks that were never dated or have been
+  overdue for 30 days or more, with the call to reschedule or drop each. Read-only.
+- New **wins journal**: `log_win` writes down something that went well, with tags and an optional
+  date up to a year back; `get_wins` lists them by month with the most used tags; `delete_win`.
+  The weekly review now shows the week's wins.
+- New **energy audit**: `log_energy_activity` rates how an activity left you, from -2 (drained) to
+  +2 (charged); `get_energy_audit` ranks the activities rated at least twice into what gives and
+  what takes energy; `delete_energy_entry`.
+- New **what to do now**: `suggest_next_task` picks the one open task or priority most worth
+  doing in the minutes and energy you have, with the reasons and two alternatives. Read-only.
+- The agenda, nudges and week ahead show the waiting list, loans and time capsules. Search,
+  trash, the health check and repair hints cover all the new data.
+- 189 new tests - suite grew from 5188 to 5377.
 
 **v1.56.0 - Close the Gap**
 - New **`fill_time_budget`**: when a minimum time budget is short this week, Hermes proposes the

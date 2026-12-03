@@ -94,6 +94,11 @@ WAITING_FILE = HERMES_DIR / "waiting.json"
 EXPERIMENTS_FILE = HERMES_DIR / "experiments.json"
 TRIPWIRES_FILE = HERMES_DIR / "tripwires.json"
 TIMEBUDGETS_FILE = HERMES_DIR / "timebudgets.json"
+WISHES_FILE = HERMES_DIR / "wishes.json"
+BELONGINGS_FILE = HERMES_DIR / "belongings.json"
+CAPSULES_FILE = HERMES_DIR / "capsules.json"
+WINS_FILE = HERMES_DIR / "wins.json"
+ENERGY_FILE = HERMES_DIR / "energy.json"
 
 
 def _profile_dir(profile: Optional[str]) -> Path:
@@ -127,6 +132,7 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     global CHORES_FILE, EXPIRIES_FILE, ROUTINES_FILE, GIFTS_FILE, DECISIONS_FILE, TRASH_FILE, RECS_FILE
     global PRIORITIES_FILE, WHEEL_FILE, LIBRARY_FILE, INBOX_FILE, REVIEWS_FILE, CARDS_FILE, NETWORTH_FILE, PROJECTS_FILE, WAITING_FILE
     global EXPERIMENTS_FILE, TRIPWIRES_FILE, TIMEBUDGETS_FILE
+    global WISHES_FILE, BELONGINGS_FILE, CAPSULES_FILE, WINS_FILE, ENERGY_FILE
 
     ACTIVE_PROFILE = profile or "default"
     HERMES_DIR = _profile_dir(ACTIVE_PROFILE)
@@ -185,6 +191,11 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     EXPERIMENTS_FILE = HERMES_DIR / "experiments.json"
     TRIPWIRES_FILE = HERMES_DIR / "tripwires.json"
     TIMEBUDGETS_FILE = HERMES_DIR / "timebudgets.json"
+    WISHES_FILE = HERMES_DIR / "wishes.json"
+    BELONGINGS_FILE = HERMES_DIR / "belongings.json"
+    CAPSULES_FILE = HERMES_DIR / "capsules.json"
+    WINS_FILE = HERMES_DIR / "wins.json"
+    ENERGY_FILE = HERMES_DIR / "energy.json"
 
     HERMES_DIR.mkdir(parents=True, exist_ok=True)
     return HERMES_DIR
@@ -390,6 +401,16 @@ def load_tripwires() -> List:    return _load(TRIPWIRES_FILE, [])
 def save_tripwires(x):         _save(TRIPWIRES_FILE, x)
 def load_timebudgets() -> List:  return _load(TIMEBUDGETS_FILE, [])
 def save_timebudgets(x):       _save(TIMEBUDGETS_FILE, x)
+def load_wishes() -> List:       return _load(WISHES_FILE, [])
+def save_wishes(x):            _save(WISHES_FILE, x)
+def load_belongings() -> List:   return _load(BELONGINGS_FILE, [])
+def save_belongings(x):        _save(BELONGINGS_FILE, x)
+def load_capsules() -> List:     return _load(CAPSULES_FILE, [])
+def save_capsules(x):          _save(CAPSULES_FILE, x)
+def load_wins() -> List:         return _load(WINS_FILE, [])
+def save_wins(x):              _save(WINS_FILE, x)
+def load_energy() -> List:       return _load(ENERGY_FILE, [])
+def save_energy(x):            _save(ENERGY_FILE, x)
 
 
 # ---------------------------------------------------------------------------
@@ -464,6 +485,11 @@ DATA_STORES: Dict[str, tuple] = {
     "experiments":   ("EXPERIMENTS_FILE",     "load_experiments",  "save_experiments",  list),
     "tripwires":     ("TRIPWIRES_FILE",       "load_tripwires",    "save_tripwires",    list),
     "timebudgets":   ("TIMEBUDGETS_FILE",     "load_timebudgets",  "save_timebudgets",  list),
+    "wishes":        ("WISHES_FILE",          "load_wishes",       "save_wishes",       list),
+    "belongings":    ("BELONGINGS_FILE",      "load_belongings",   "save_belongings",   list),
+    "capsules":      ("CAPSULES_FILE",        "load_capsules",     "save_capsules",     list),
+    "wins":          ("WINS_FILE",            "load_wins",         "save_wins",         list),
+    "energy":        ("ENERGY_FILE",          "load_energy",       "save_energy",       list),
 }
 
 

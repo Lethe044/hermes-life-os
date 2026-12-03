@@ -3,7 +3,8 @@ Hermes Life OS - Week Ahead
 =============================
 One calendar over everything with a date: tasks that are due, time blocks,
 planned meals, birthdays, subscription renewals, debts, countdowns, chores,
-expiry dates, trips, decisions to review and gift deadlines. Overdue items come
+expiry dates, trips, decisions to review, purchases ready to decide, loans due
+back and time capsules that open. Overdue items come
 first, then each day of the window with what falls on it; days with nothing are
 summed up in one line. Read-only; a source that cannot be read is left out,
 never an error, and no network call is made.
@@ -108,8 +109,26 @@ def _decisions(days: int) -> List[Item]:
             for x in decisions.due_for_review(days)]
 
 
+def _wishes(days: int) -> List[Item]:
+    import wishes
+    # a wait that is already over is not "overdue": it shows on today
+    return [(max(wishes.ready_on(r), clock.today_str()), f"Decide: {r['name']}") for r in wishes.listing("open")]
+
+
+def _loans(days: int) -> List[Item]:
+    import belongings
+    return [(r["back_by"], f"Due back: {r['name']} from {r['lent_to']}") for r in belongings.listing("lent") if r.get("back_by")]
+
+
+def _capsules(days: int) -> List[Item]:
+    import capsules
+    return [(max(r["open_on"], clock.today_str()), f"Time capsule opens: {r['title']}")
+            for r in capsules.listing() if capsules.state(r) != "opened"]
+
+
 SOURCES: List[Callable[[int], List[Item]]] = [_tasks, _blocks, _meals, _birthdays, _subscriptions, _debts, _countdowns,
-                                              _chores, _expiries, _trips, _decisions]
+                                              _chores, _expiries, _trips, _decisions,
+                                              _wishes, _loans, _capsules]
 
 
 def parse_days(value: Any) -> int:

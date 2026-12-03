@@ -4,7 +4,7 @@ Hermes Life OS - Search Everything
 One search over all the planner data that is kept as lists of entries: tasks,
 notes, lists, people, subscriptions, savings goals, debts, countdowns, supplies,
 symptoms, recipes, the meal plan, trips (with their packing and itinerary),
-objectives, time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library items, inbox items, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, reminders, habits and goals. Every word of the query
+objectives, time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library items, inbox items, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, reminders, habits and goals. Every word of the query
 has to appear somewhere in an entry (any case); results are grouped by area, an
 entry whose main name matches comes first, and each line carries the id to use
 with the tool of that area. Logged entries (meals, sleep, spending and so on)
@@ -121,6 +121,18 @@ SOURCES: Dict[str, Tuple[str, Callable, Callable, Callable]] = {
                        lambda r: f"{_s(r.get('name'))} ({_s(r.get('metric'))} {_s(r.get('op'))} {_s(r.get('threshold'))})"),
     "timebudgets": _spec("load_timebudgets", lambda r: _s(r.get("category")), lambda r: [_s(r.get("kind"))],
                          lambda r: f"{_s(r.get('category'))} ({_s(r.get('kind'))} {_s(r.get('hours'))} h a week)"),
+    "wishes": _spec("load_wishes", lambda r: _s(r.get("name")), lambda r: [_s(r.get("reason")), _s(r.get("category"))],
+                    lambda r: f"{_s(r.get('name'))} ({_s(r.get('status'))})"),
+    "belongings": _spec("load_belongings", lambda r: _s(r.get("name")), lambda r: [_s(r.get("place")), _s(r.get("lent_to"))],
+                        lambda r: f"{_s(r.get('name'))} ("
+                                  + (f"with {_s(r.get('lent_to'))}" if _s(r.get("lent_to")) else _s(r.get("place")) or "place not saved") + ")"),
+    # the title only: a sealed message must never surface in search results
+    "capsules": _spec("load_capsules", lambda r: _s(r.get("title")), lambda r: [],
+                      lambda r: f"{_s(r.get('title'))} (opens {_s(r.get('open_on'))})"),
+    "wins": _spec("load_wins", lambda r: _s(r.get("text")), lambda r: _tags(r),
+                  lambda r: f"{_s(r.get('date'))} {_s(r.get('text'))}"),
+    "energy": _spec("load_energy", lambda r: _s(r.get("activity")), lambda r: [_s(r.get("note"))],
+                    lambda r: f"{_s(r.get('activity'))} ({r.get('effect')} on {_s(r.get('date'))})"),
     "recs": _spec("load_recs", lambda r: _s(r.get("message")), lambda r: [_s(r.get("note")), _s(r.get("metric"))],
                   lambda r: f"{_s(r.get('message'))} ({_s(r.get('status'))})"),
     "reminders": _spec("load_reminders", lambda r: _s(r.get("text")), lambda r: [],

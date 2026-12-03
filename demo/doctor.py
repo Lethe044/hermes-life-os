@@ -483,9 +483,24 @@ def check_planner_data() -> List[Dict[str, Any]]:
          "time budget(s) have no category, hours or a kind of min or max.")
     warn("tripwires", sum(1 for w in rows("tripwires") if not tripwires._valid(w) or w.get("metric") not in metricseries.METRICS),
          "tripwire(s) have no name, an unknown metric or condition or a threshold that is not a number.")
+    import belongings
+    import capsules
+    import wishes
+    warn("wishes", sum(1 for w in rows("wishes") if not wishes.valid(w)),
+         "waiting list item(s) have no name, an unknown status or an unreadable date or number.")
+    warn("belongings", sum(1 for b in rows("belongings") if not belongings.valid(b)),
+         "belonging(s) have no name or a loan date that cannot be read.")
+    warn("capsules", sum(1 for c in rows("capsules") if not capsules.valid(c)),
+         "time capsule(s) have no title or message or a date that cannot be read.")
+    import energyaudit
+    import wins
+    warn("wins", sum(1 for w in rows("wins") if not wins.valid(w)),
+         "win(s) have no text, tags that are not a list of words or a date that cannot be read.")
+    warn("energy", sum(1 for e in rows("energy") if not energyaudit.valid(e)),
+         "energy rating(s) have no activity, an effect outside -2 to 2 or a date that cannot be read.")
     for name in ("tasks", "subscriptions", "people", "lists", "savings", "symptoms", "notes", "income", "debts",
                  "countdowns", "supplies", "timeblocks", "okrs", "recipes", "mealplan", "trips", "chores", "expiries",
-                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets"):
+                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy"):
         ids = [r["id"] for r in rows(name) if isinstance(r.get("id"), str) and r["id"]]
         dupes = len({i for i in ids if ids.count(i) > 1})
         warn(name, dupes, "id(s) are shared by more than one entry, so editing or deleting by id only reaches "
