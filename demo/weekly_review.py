@@ -105,6 +105,11 @@ def facts() -> Dict[str, Any]:
     except Exception:  # noqa: BLE001
         pass
     try:
+        import wins
+        out["wins"] = wins.week_texts()
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         import workload
         out["overloaded"] = [x["date"] for x in workload.forecast(7)["days"] if x["status"] == "overloaded"]
     except Exception:  # noqa: BLE001
@@ -124,6 +129,8 @@ def start_text() -> str:
         lines.append(f"- Time blocks done: {f['blocks'][0]} ({f['blocks'][1] / 60:.1f} h)")
     if f.get("overdue"):
         lines.append(f"- Overdue: {len(f['overdue'])} (e.g. {', '.join(f['overdue'][:3])})")
+    if f.get("wins"):
+        lines.append(f"- Wins logged: {len(f['wins'])} (e.g. {', '.join(f['wins'][:3])})")
     if f.get("inbox"):
         lines.append(f"- Inbox: {kit.plural(f['inbox'], 'unsorted item')}")
     if "wheel" in f:

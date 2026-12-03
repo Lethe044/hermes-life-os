@@ -26,6 +26,11 @@ CASES = [
     ("delete_gift_idea", [("add_gift_idea", {"person": "Ayse", "idea": "Poetry book"})], {"gift": "poetry"}, "gifts", "Poetry book"),
     ("delete_decision", [("add_decision", {"title": "Standing desk"})], {"decision": "desk"}, "decisions", "Standing desk"),
     ("delete_list", [("add_list_items", {"items": ["milk"], "list": "party"})], {"list": "party"}, "lists", "milk"),
+    ("delete_wish", [("add_wish", {"name": "Camera"})], {"wish": "camera"}, "wishes", "Camera"),
+    ("delete_belonging", [("save_item_location", {"item": "Passport", "place": "drawer"})], {"item": "passport"}, "belongings", "Passport"),
+    ("delete_win", [("log_win", {"text": "Shipped v2"})], {"win": "shipped"}, "wins", "Shipped v2"),
+    ("delete_energy_entry", [("log_energy_activity", {"activity": "Team meeting", "effect": -1})], {"entry": "team"}, "energy", "Team meeting"),
+    ("delete_time_capsule", [("add_time_capsule", {"message": "hi", "open_on": "in 1 year", "title": "Future me"})], {"capsule": "future"}, "capsules", "Future me"),
 ]
 
 

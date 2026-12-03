@@ -6,7 +6,9 @@ subscriptions.py, people.py, agenda.py, lists.py, savings.py,
 symptoms.py, notes.py, income.py, debts.py, countdowns.py,
 supplies.py, timeblocks.py, okrs.py, recipes.py, trips.py, finder.py, closing.py,
 repair_hints.py, chores.py, expiries.py, routines.py, gifts.py, decisions.py, weekahead.py,
-trash.py, recledger.py, priorities.py, planday.py, wheel.py, library.py, calendar_export.py, inbox.py, weekly_review.py, flashcards.py, networth.py, projects.py, waiting.py, experiments.py, tripwires.py, workload.py, timeline.py, estimates.py, timebudgets.py and (the pin tools) backup.py, plus the tool name -> module map
+trash.py, recledger.py, priorities.py, planday.py, wheel.py, library.py, calendar_export.py, inbox.py, weekly_review.py, flashcards.py, networth.py, projects.py, waiting.py, experiments.py, tripwires.py, workload.py, timeline.py, estimates.py, timebudgets.py, quickadd.py, batching.py,
+wishes.py, belongings.py, capsules.py, subvalue.py, staletasks.py,
+wins.py, energyaudit.py, nexttask.py and (the pin tools) backup.py, plus the tool name -> module map
 tools.py uses to dispatch them. Kept apart from those modules so that
 importing tools.py never imports (and never binds to) the storage layer of
 modules that only matter when one of their tools is actually called.
@@ -587,7 +589,7 @@ BACKUP_PIN_SCHEMAS = [
 SEARCH_SCHEMAS = [
     _tool("search_everything", "Search all your planner data at once (tasks, notes, lists, people, subscriptions, "
                                "savings, debts, countdowns, supplies, symptoms, recipes, meal plan, trips, objectives, "
-                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, reminders, habits, goals) for some words. Results are grouped by area "
+                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, reminders, habits, goals) for some words. Results are grouped by area "
                                "with ids you can use in the matching tools. For things you logged, use search_logs.",
           {"query": {"type": "string"},
            "areas": {"type": "array", "items": {"type": "string"}, "description": "Only these areas, e.g. notes, tasks."},
@@ -875,6 +877,107 @@ REPAIR_SCHEMAS = [
           {}, []),
 ]
 
+_WISH_REF = {"type": "string", "description": "The item's name (or part of it) or id, from get_wishes."}
+
+WISH_SCHEMAS = [
+    _tool("add_wish", "Put something you want to buy on a waiting list instead of buying it now. After the wait "
+                      "(14 days by default) Hermes asks whether you still want it.",
+          {"name": {"type": "string"}, "price": {"type": "number"},
+           "wait_days": {"type": "integer", "description": "0 to 365, default 14."},
+           "reason": {"type": "string", "description": "Why you want it."},
+           "category": {"type": "string", "description": "Spending category used if bought, default shopping."}},
+          ["name"]),
+    _tool("get_wishes", "The buy waiting list: what is waiting, ready or decided, and how much was not spent.",
+          {"filter": {"type": "string", "enum": ["open", "ready", "decided", "all"], "description": "Default open."}}, []),
+    _tool("decide_wish", "Decide about a waiting list item: bought (logs the expense when a price is known) or skipped.",
+          {"wish": _WISH_REF, "decision": {"type": "string", "enum": ["bought", "skipped"]},
+           "price": {"type": "number", "description": "What was really paid, if different."},
+           "log_expense": {"type": "boolean", "description": "Default true. false if the expense is already logged."}},
+          ["wish", "decision"]),
+    _tool("update_wish", "Change a waiting list item: name, price, wait_days, reason, category, or status='waiting' to reopen.",
+          {"wish": _WISH_REF, "fields": {"type": "object"}}, ["wish", "fields"]),
+    _tool("delete_wish", "Remove a waiting list item.", {"wish": _WISH_REF}, ["wish"]),
+]
+
+_THING_REF = {"type": "string", "description": "The thing's name (or part of it) or id."}
+
+BELONGING_SCHEMAS = [
+    _tool("save_item_location", "Remember where something is ('passport is in the blue folder'). Saving an exact "
+                                "existing name moves it and keeps the old place in its history.",
+          {"item": {"type": "string"}, "place": {"type": "string"}}, ["item", "place"]),
+    _tool("find_item", "Where is it? Looks up a saved thing by words from its name, place or borrower.",
+          {"item": {"type": "string"}}, ["item"]),
+    _tool("get_belongings", "All saved things, or only the lent or overdue ones.",
+          {"filter": {"type": "string", "enum": ["all", "lent", "overdue"]}}, []),
+    _tool("lend_item", "Note that you lent something to someone, optionally with a date it should be back.",
+          {"item": {"type": "string", "description": "Exact name or id; a new name is added."},
+           "to": {"type": "string"},
+           "back_by": {"type": "string", "description": "YYYY-MM-DD, tomorrow, in 2 weeks or a weekday."}},
+          ["item", "to"]),
+    _tool("return_item", "A lent thing came back, optionally saying where you put it.",
+          {"item": _THING_REF, "place": {"type": "string"}}, ["item"]),
+    _tool("delete_belonging", "Stop tracking a thing.", {"item": _THING_REF}, ["item"]),
+]
+
+_CAPSULE_REF = {"type": "string", "description": "The capsule's title (or part of it) or id."}
+
+CAPSULE_SCHEMAS = [
+    _tool("add_time_capsule", "Write a letter to your future self that stays sealed until a date.",
+          {"message": {"type": "string"},
+           "open_on": {"type": "string", "description": "YYYY-MM-DD or for example 'in 6 months', 'in 1 year'."},
+           "title": {"type": "string"}},
+          ["message", "open_on"]),
+    _tool("get_time_capsules", "Time capsules with their opening dates (never the message).", {}, []),
+    _tool("open_time_capsule", "Read a time capsule whose opening date has arrived.", {"capsule": _CAPSULE_REF}, ["capsule"]),
+    _tool("delete_time_capsule", "Delete a time capsule.", {"capsule": _CAPSULE_REF}, ["capsule"]),
+]
+
+SUBVALUE_SCHEMAS = [
+    _tool("log_subscription_use", "Note that you used a subscription today (or on a past date), to judge its value.",
+          {"subscription": {"type": "string", "description": "The subscription's name or id."},
+           "date": {"type": "string", "description": "YYYY-MM-DD, default today."}},
+          ["subscription"]),
+    _tool("get_subscription_value", "Cost per day of use of each subscription, and the paid ones you stopped using.",
+          {"days": {"type": "integer", "description": "Window of 28 to 365 days, default 90."}}, []),
+]
+
+STALE_TASK_SCHEMAS = [
+    _tool("get_stale_tasks", "Open tasks that have been undated or overdue for a long time, with the calls to do or drop each. "
+                             "Read-only.",
+          {"days": {"type": "integer", "description": "Age from 7 to 730 days, default 30."},
+           "limit": {"type": "integer", "description": "Default 10, at most 50."}}, []),
+]
+
+WIN_SCHEMAS = [
+    _tool("log_win", "Write down something that went well (a win, big or small) for later reviews, a CV or a bad day.",
+          {"text": {"type": "string"}, "tags": {"type": "array", "items": {"type": "string"}},
+           "date": {"type": "string", "description": "YYYY-MM-DD, default today; up to a year back."}},
+          ["text"]),
+    _tool("get_wins", "Wins of the last days (default 30, up to 3650), grouped by month, with the most common tags.",
+          {"days": {"type": "integer"}, "tag": {"type": "string"}}, []),
+    _tool("delete_win", "Delete a win.", {"win": {"type": "string", "description": "Its id or words from it."}}, ["win"]),
+]
+
+ENERGY_SCHEMAS = [
+    _tool("log_energy_activity", "Rate how an activity left you, from -2 (drained) to 2 (charged), to find what gives and takes energy.",
+          {"activity": {"type": "string"},
+           "effect": {"type": "integer", "description": "-2 drained, -1, 0 neutral, 1, 2 charged."},
+           "date": {"type": "string", "description": "YYYY-MM-DD, default today."},
+           "note": {"type": "string"}},
+          ["activity", "effect"]),
+    _tool("get_energy_audit", "Activities ranked by how they leave you (rated at least twice): what charges and what drains you.",
+          {"days": {"type": "integer", "description": "7 to 365, default 30."}}, []),
+    _tool("delete_energy_entry", "Delete one energy rating.",
+          {"entry": {"type": "string", "description": "Its id (or the activity when it has only one rating)."}}, ["entry"]),
+]
+
+NEXT_TASK_SCHEMAS = [
+    _tool("suggest_next_task", "What to do right now: the one open task or priority most worth doing in the time and energy you "
+                               "have, with the reasons and two alternatives. Read-only.",
+          {"minutes": {"type": "integer", "description": "Minutes available, 5 to 600."},
+           "energy": {"type": "string", "enum": ["low", "normal", "high"]}}, []),
+]
+
 PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_SCHEMAS + AGENDA_SCHEMAS
                    + LIST_SCHEMAS + SAVINGS_SCHEMAS + SYMPTOM_SCHEMAS + NOTE_SCHEMAS
                    + INCOME_SCHEMAS + DEBT_SCHEMAS + COUNTDOWN_SCHEMAS + SUPPLY_SCHEMAS
@@ -887,7 +990,9 @@ PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_S
                    + PROJECT_SCHEMAS + WAITING_SCHEMAS
                    + EXPERIMENT_SCHEMAS + TRIPWIRE_SCHEMAS + WORKLOAD_SCHEMAS + TIMELINE_SCHEMAS
                    + ESTIMATE_SCHEMAS + TIMEBUDGET_SCHEMAS + QUICKADD_SCHEMAS
-                   + BATCH_SCHEMAS)
+                   + BATCH_SCHEMAS + WISH_SCHEMAS + BELONGING_SCHEMAS + CAPSULE_SCHEMAS
+                   + SUBVALUE_SCHEMAS + STALE_TASK_SCHEMAS + WIN_SCHEMAS + ENERGY_SCHEMAS
+                   + NEXT_TASK_SCHEMAS)
 
 TOOL_MODULES: Dict[str, str] = {}
 for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBSCRIPTION_SCHEMAS, "subscriptions"),
@@ -907,6 +1012,9 @@ for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBS
                           (WAITING_SCHEMAS, "waiting"), (EXPERIMENT_SCHEMAS, "experiments"),
                           (TRIPWIRE_SCHEMAS, "tripwires"), (WORKLOAD_SCHEMAS, "workload"),
                           (TIMELINE_SCHEMAS, "timeline"), (ESTIMATE_SCHEMAS, "estimates"),
-                          (TIMEBUDGET_SCHEMAS, "timebudgets"), (QUICKADD_SCHEMAS, "quickadd"), (BATCH_SCHEMAS, "batching")):
+                          (TIMEBUDGET_SCHEMAS, "timebudgets"), (QUICKADD_SCHEMAS, "quickadd"), (BATCH_SCHEMAS, "batching"),
+                          (WISH_SCHEMAS, "wishes"), (BELONGING_SCHEMAS, "belongings"), (CAPSULE_SCHEMAS, "capsules"),
+                          (SUBVALUE_SCHEMAS, "subvalue"), (STALE_TASK_SCHEMAS, "staletasks"),
+                          (WIN_SCHEMAS, "wins"), (ENERGY_SCHEMAS, "energyaudit"), (NEXT_TASK_SCHEMAS, "nexttask")):
     for _s in _schemas:
         TOOL_MODULES[_s["function"]["name"]] = _module

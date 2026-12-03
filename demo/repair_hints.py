@@ -36,7 +36,7 @@ def _num(value: Any) -> bool:
 
 
 def label(row: Dict[str, Any]) -> str:
-    for key in ("text", "name", "title", "who", "symptom", "source"):
+    for key in ("text", "name", "title", "who", "symptom", "source", "activity"):
         v = row.get(key)
         if isinstance(v, str) and v.strip():
             text = " ".join(v.split())
@@ -310,6 +310,40 @@ def _timebudgets(r):
         return ("a missing category, hours or kind", f"delete_time_budget(category={r['id']!r}) and set it again with set_time_budget")
 
 
+def _wishes(r):
+    import wishes
+    if not wishes.valid(r):
+        return ("a missing name, an unknown status or an unreadable date or number",
+                f"delete_wish(wish={r['id']!r}) and add it again with add_wish")
+
+
+def _belongings(r):
+    import belongings
+    if not belongings.valid(r):
+        return ("no name or an unreadable loan date",
+                f"delete_belonging(item={r['id']!r}) and save it again with save_item_location")
+
+
+def _capsules(r):
+    import capsules
+    if not capsules.valid(r):
+        return ("no title or message or an unreadable date",
+                f"delete_time_capsule(capsule={r['id']!r}) and write it again with add_time_capsule")
+
+
+def _wins(r):
+    import wins
+    if not wins.valid(r):
+        return ("no text, unusable tags or an unreadable date", f"delete_win(win={r['id']!r}) and log it again with log_win")
+
+
+def _energy(r):
+    import energyaudit
+    if not energyaudit.valid(r):
+        return ("no activity, an effect outside -2 to 2 or an unreadable date",
+                f"delete_energy_entry(entry={r['id']!r}) and rate it again with log_energy_activity")
+
+
 def _trash(r):
     import storage
     if r.get("store") not in storage.DATA_STORES or r.get("store") == "trash" or not isinstance(r.get("rows"), list):
@@ -333,7 +367,8 @@ CHECKS: List[Tuple[str, Check]] = [
     ("expiries", _expiries), ("routines", _routines), ("gifts", _gifts), ("decisions", _decisions),
     ("trash", _trash), ("recs", _recs), ("priorities", _priorities), ("wheel", _wheel), ("library", _library), ("inbox", _inbox), ("reviews", _reviews), ("cards", _cards), ("networth", _networth), ("projects", _projects), ("waiting", _waiting),
     ("experiments", _experiments), ("tripwires", _tripwires),
-    ("timebudgets", _timebudgets),
+    ("timebudgets", _timebudgets), ("wishes", _wishes), ("belongings", _belongings), ("capsules", _capsules),
+    ("wins", _wins), ("energy", _energy),
 ]
 
 

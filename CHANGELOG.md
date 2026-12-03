@@ -2,6 +2,33 @@
 
 All notable changes to Hermes Life OS, newest first. The latest releases are also summarised in the [README](README.md#whats-new).
 
+**v1.57.0 - Hold On, Look Back, Choose Well**
+- New **buy waiting list**: `add_wish` parks something you want for 14 days (or any wait you
+  choose). `get_wishes`, `decide_wish`, `update_wish` and `delete_wish` follow it up. Buying logs
+  the expense, skipping adds to a running total of money not spent.
+- New **where things are**: `save_item_location` and `find_item` answer "where did I put the
+  passport?", with earlier places kept. `lend_item`, `return_item`, `get_belongings` and
+  `delete_belonging` track who has what and what is overdue.
+- New **time capsules**: `add_time_capsule` seals a letter to your future self until a date;
+  `get_time_capsules`, `open_time_capsule` and `delete_time_capsule`. Lists, search, agenda and
+  trash never show the message. The seal is not encryption: data files and exports contain it.
+- New **subscription value**: `log_subscription_use` notes a day of use and
+  `get_subscription_value` shows the cost per day of use and which tracked subscriptions went
+  unused. Nothing is judged before four weeks of tracking.
+- New **stale tasks**: `get_stale_tasks` lists open tasks that were never dated or have been
+  overdue for 30 days or more, with the call to reschedule or drop each. Read-only.
+- New **wins journal**: `log_win` writes down something that went well, with tags and an optional
+  date up to a year back; `get_wins` lists them by month with the most used tags; `delete_win`.
+  The weekly review now shows the week's wins.
+- New **energy audit**: `log_energy_activity` rates how an activity left you, from -2 (drained) to
+  +2 (charged); `get_energy_audit` ranks the activities rated at least twice into what gives and
+  what takes energy; `delete_energy_entry`.
+- New **what to do now**: `suggest_next_task` picks the one open task or priority most worth
+  doing in the minutes and energy you have, with the reasons and two alternatives. Read-only.
+- The agenda, nudges and week ahead show the waiting list, loans and time capsules. Search,
+  trash, the health check and repair hints cover all the new data.
+- 189 new tests - suite grew from 5188 to 5377.
+
 **v1.56.0 - Close the Gap**
 - New **`fill_time_budget`**: when a minimum time budget is short this week, Hermes proposes the
   time blocks that would close the gap (up to two hours a day and budget, in free gaps, skipping
