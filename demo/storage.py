@@ -99,6 +99,7 @@ BELONGINGS_FILE = HERMES_DIR / "belongings.json"
 CAPSULES_FILE = HERMES_DIR / "capsules.json"
 WINS_FILE = HERMES_DIR / "wins.json"
 ENERGY_FILE = HERMES_DIR / "energy.json"
+SKILLS_FILE = HERMES_DIR / "skills.json"
 
 
 def _profile_dir(profile: Optional[str]) -> Path:
@@ -132,7 +133,7 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     global CHORES_FILE, EXPIRIES_FILE, ROUTINES_FILE, GIFTS_FILE, DECISIONS_FILE, TRASH_FILE, RECS_FILE
     global PRIORITIES_FILE, WHEEL_FILE, LIBRARY_FILE, INBOX_FILE, REVIEWS_FILE, CARDS_FILE, NETWORTH_FILE, PROJECTS_FILE, WAITING_FILE
     global EXPERIMENTS_FILE, TRIPWIRES_FILE, TIMEBUDGETS_FILE
-    global WISHES_FILE, BELONGINGS_FILE, CAPSULES_FILE, WINS_FILE, ENERGY_FILE
+    global WISHES_FILE, BELONGINGS_FILE, CAPSULES_FILE, WINS_FILE, ENERGY_FILE, SKILLS_FILE
 
     ACTIVE_PROFILE = profile or "default"
     HERMES_DIR = _profile_dir(ACTIVE_PROFILE)
@@ -196,6 +197,7 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     CAPSULES_FILE = HERMES_DIR / "capsules.json"
     WINS_FILE = HERMES_DIR / "wins.json"
     ENERGY_FILE = HERMES_DIR / "energy.json"
+    SKILLS_FILE = HERMES_DIR / "skills.json"
 
     HERMES_DIR.mkdir(parents=True, exist_ok=True)
     return HERMES_DIR
@@ -411,6 +413,8 @@ def load_wins() -> List:         return _load(WINS_FILE, [])
 def save_wins(x):              _save(WINS_FILE, x)
 def load_energy() -> List:       return _load(ENERGY_FILE, [])
 def save_energy(x):            _save(ENERGY_FILE, x)
+def load_skills() -> List:       return _load(SKILLS_FILE, [])
+def save_skills(x):            _save(SKILLS_FILE, x)
 
 
 # ---------------------------------------------------------------------------
@@ -490,6 +494,7 @@ DATA_STORES: Dict[str, tuple] = {
     "capsules":      ("CAPSULES_FILE",        "load_capsules",     "save_capsules",     list),
     "wins":          ("WINS_FILE",            "load_wins",         "save_wins",         list),
     "energy":        ("ENERGY_FILE",          "load_energy",       "save_energy",       list),
+    "skills":        ("SKILLS_FILE",          "load_skills",       "save_skills",       list),
 }
 
 

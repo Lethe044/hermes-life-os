@@ -4,7 +4,7 @@ Hermes Life OS - Search Everything
 One search over all the planner data that is kept as lists of entries: tasks,
 notes, lists, people, subscriptions, savings goals, debts, countdowns, supplies,
 symptoms, recipes, the meal plan, trips (with their packing and itinerary),
-objectives, time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library items, inbox items, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, reminders, habits and goals. Every word of the query
+objectives, time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library items, inbox items, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, reminders, habits and goals. Every word of the query
 has to appear somewhere in an entry (any case); results are grouped by area, an
 entry whose main name matches comes first, and each line carries the id to use
 with the tool of that area. Logged entries (meals, sleep, spending and so on)
@@ -133,6 +133,9 @@ SOURCES: Dict[str, Tuple[str, Callable, Callable, Callable]] = {
                   lambda r: f"{_s(r.get('date'))} {_s(r.get('text'))}"),
     "energy": _spec("load_energy", lambda r: _s(r.get("activity")), lambda r: [_s(r.get("note"))],
                     lambda r: f"{_s(r.get('activity'))} ({r.get('effect')} on {_s(r.get('date'))})"),
+    "skills": _spec("load_skills", lambda r: _s(r.get("name")),
+                    lambda r: [_s(r.get("why")), _s(r.get("deck"))] + _names(r.get("sessions"), "note"),
+                    lambda r: f"{_s(r.get('name'))} ({_s(r.get('status'))}, target {r.get('target_hours')} h)"),
     "recs": _spec("load_recs", lambda r: _s(r.get("message")), lambda r: [_s(r.get("note")), _s(r.get("metric"))],
                   lambda r: f"{_s(r.get('message'))} ({_s(r.get('status'))})"),
     "reminders": _spec("load_reminders", lambda r: _s(r.get("text")), lambda r: [],

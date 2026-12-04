@@ -531,6 +531,14 @@ def run_tool(name: str, inp: Dict[str, Any], **_ctx: Any) -> str:
                 msg += "\nThe linked task no longer exists."
             elif res["task"] is not None:
                 msg += f"\nCompleted the linked task: {res['task']}"
+            if not res["already"] and res["block"].get("skill_id"):
+                try:   # a practice block from plan_practice logs its practice (skills.py)
+                    import skills
+                    line = skills.log_from_block(res["block"])
+                    if line:
+                        msg += "\n" + line
+                except Exception:  # noqa: BLE001 - finishing the block must never fail because of this
+                    pass
             return msg
         if name == "find_free_time":
             slots = find_free_time(inp.get("duration_minutes"), inp.get("date"), inp.get("days", 1),

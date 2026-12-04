@@ -56,18 +56,21 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Judge a subscription | "is my gym worth it?" | `get_subscription_value` |
 | Remember what went well | "log a win: I shipped the login page" | `log_win` |
 | See what drains you | "what gives me energy and what takes it?" | `get_energy_audit` |
+| Get better at something | "track guitar, 100 hours, two hours a week" | `add_skill` |
+| Log practice | "I practised guitar for 40 minutes, it went well" | `log_practice` |
+| Make room to practise | "plan my guitar practice this week" | `plan_practice` |
 | Decide what to do now | "I have 30 minutes and I'm tired, what should I do?" | `suggest_next_task` |
 | Clear out old tasks | "which tasks have gone stale?" | `get_stale_tasks` |
 | Undo a mistake | "put the rent task back" | `restore_deleted` |
 | Understand yourself | "what affects my sleep?" | `get_correlations` |
 
-All 345 tools are listed in the [tool reference](docs/TOOLS.md).
+All 353 tools are listed in the [tool reference](docs/TOOLS.md).
 
 ## Contents
 
 - **Start here:** [What it does](#what-it-does) · [Architecture](#architecture) · [Quick start](#quick-start) · [Chat mode](#chat-mode)
 - **Your data:** [Encryption](#encryption-at-rest-optional) · [Automatic backups](#automatic-backups) · [Restore](#restore) · [Health check](#health-check-doctor) · [Data export](#data-export)
-- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
+- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
 - **Insights:** [Pattern detection](#pattern-detection) · [Life review](#life-review---the-flagship-retrospective-report) · [Dashboard](#dashboard)
 - **Connect:** [Telegram](#telegram-bot) · [Discord](#discord-bot) · [Slack](#slack-bot) · [Local REST API](#local-rest-api) · [Plugins](#plugin-system-add-your-own-tools-no-fork-required)
 - **Project:** [Project structure](#project-structure) · [What's new](#whats-new) · [Running tests](#running-tests)
@@ -633,6 +636,29 @@ recently deleted list.
   when one is short or over.
 - **Estimate accuracy**: how long finished tasks really took (from focus sessions with the same
   task name) against their estimate. With three such tasks the workload forecast scales by it.
+
+## Skills & Practice
+
+```
+"track guitar: 100 hours, two hours a week, the chords deck goes with it"
+"I practised guitar for 40 minutes, it went well (4), worked on barre chords"
+"how is my guitar going?"          "plan my practice this week"          "pause Spanish for now"
+```
+
+- **The ledger**: hours practised against a target, a level from the hours (Starting, Getting
+  going, Novice, Developing, Capable, Skilled, Advanced, Expert, Master at 0, 5, 20, 50, 100, 250,
+  500, 1000 and 2500 h), this week against the weekly goal and the streak of practice days.
+- **Where it is heading**: the pace of the last four weeks (shown after a week of practice), the
+  date the target is reached at that pace, the last 8 weeks as bars and whether sessions are going
+  better or worse by their 1-5 rating.
+- **Milestones**: crossing 1, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000 or 10000 hours, or the
+  target, is written to the wins journal.
+- **Making room**: `plan_practice` puts practice blocks into free gaps of this week for skills
+  behind their goal (blocks already planned count). Finishing a practice block logs the practice,
+  once, on the block's day.
+- **Everywhere else**: a linked flashcard deck shows its due cards; `suggest_next_task` can say
+  "Practice guitar"; the agenda (from Thursday), nudges, weekly review and life timeline include
+  skills. Deleted skills come back from the trash with their whole practice log.
 
 ## Waiting List, Belongings, Time Capsules & Wins
 
@@ -2300,6 +2326,29 @@ Not medical or therapeutic advice - a reflection of your own patterns,
 phrased as a nudge, nothing more.
 
 ## What's New
+
+**v1.58.0 - Skills and Practice**
+- New **skills**: `add_skill` tracks something you are getting better at (an instrument, a
+  language, drawing) with a target in hours (100 by default) and an optional weekly goal.
+  `log_practice` records a session with its length, how it went (1-5) and a note;
+  `delete_practice`, `update_skill` (also pause and resume) and `delete_skill` round it off.
+- `get_skills` shows hours, level (nine levels from Starting at 0 h to Master at 2500 h), this
+  week against the goal and the streak. `get_skill` adds the pace of the last four weeks, the date
+  the target is reached at that pace, the last 8 weeks as bars, quality going better or worse,
+  planned blocks and recent sessions.
+- Crossing an hour milestone (1, 5, 10, 25, 50, 100 hours and on) or the target is written to the
+  wins journal (`log_win=false` turns it off).
+- New **`plan_practice`**: for skills behind their weekly goal it proposes practice time blocks
+  in this week's free gaps (up to an hour a day, overloaded days skipped); `apply=true` creates
+  them. Finishing such a block with `finish_time_block` logs the practice by itself, once.
+- A skill can name a **flashcard deck**; its due cards show with the skill.
+- `suggest_next_task` offers practice for a skill behind its goal. From Thursday the agenda lists
+  skills behind their weekly goal, and a nudge comes after a week without practice. The weekly
+  review shows the week's practice, and the life timeline has a `practice` kind.
+- Search, trash (a deleted skill comes back with its practice log), export, backups, profiles,
+  the health check and repair hints cover skills. A single session removed with
+  `delete_practice` is not kept in the trash.
+- 60 new tests - suite grew from 5377 to 5437.
 
 **v1.57.0 - Hold On, Look Back, Choose Well**
 - New **buy waiting list**: `add_wish` parks something you want for 14 days (or any wait you

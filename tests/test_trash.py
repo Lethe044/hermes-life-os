@@ -30,6 +30,7 @@ CASES = [
     ("delete_belonging", [("save_item_location", {"item": "Passport", "place": "drawer"})], {"item": "passport"}, "belongings", "Passport"),
     ("delete_win", [("log_win", {"text": "Shipped v2"})], {"win": "shipped"}, "wins", "Shipped v2"),
     ("delete_energy_entry", [("log_energy_activity", {"activity": "Team meeting", "effect": -1})], {"entry": "team"}, "energy", "Team meeting"),
+    ("delete_skill", [("add_skill", {"name": "Guitar"})], {"skill": "guitar"}, "skills", "Guitar"),
     ("delete_time_capsule", [("add_time_capsule", {"message": "hi", "open_on": "in 1 year", "title": "Future me"})], {"capsule": "future"}, "capsules", "Future me"),
 ]
 

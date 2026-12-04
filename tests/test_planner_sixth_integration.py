@@ -6,7 +6,7 @@ import pytest
 
 STORES = ["trash", "recs"]
 NEW_TOOLS = ["get_trash", "restore_deleted", "empty_trash", "get_recommendation_history", "mark_recommendation", "pin_backup", "unpin_backup"]
-NOT_FILED = {"remove_packing_items", "remove_itinerary_item"}     # parts of an entry, not whole entries
+NOT_FILED = {"remove_packing_items", "remove_itinerary_item", "delete_practice"}     # parts of an entry, not whole entries
 
 
 def seed(p):

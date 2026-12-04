@@ -2,6 +2,29 @@
 
 All notable changes to Hermes Life OS, newest first. The latest releases are also summarised in the [README](README.md#whats-new).
 
+**v1.58.0 - Skills and Practice**
+- New **skills**: `add_skill` tracks something you are getting better at (an instrument, a
+  language, drawing) with a target in hours (100 by default) and an optional weekly goal.
+  `log_practice` records a session with its length, how it went (1-5) and a note;
+  `delete_practice`, `update_skill` (also pause and resume) and `delete_skill` round it off.
+- `get_skills` shows hours, level (nine levels from Starting at 0 h to Master at 2500 h), this
+  week against the goal and the streak. `get_skill` adds the pace of the last four weeks, the date
+  the target is reached at that pace, the last 8 weeks as bars, quality going better or worse,
+  planned blocks and recent sessions.
+- Crossing an hour milestone (1, 5, 10, 25, 50, 100 hours and on) or the target is written to the
+  wins journal (`log_win=false` turns it off).
+- New **`plan_practice`**: for skills behind their weekly goal it proposes practice time blocks
+  in this week's free gaps (up to an hour a day, overloaded days skipped); `apply=true` creates
+  them. Finishing such a block with `finish_time_block` logs the practice by itself, once.
+- A skill can name a **flashcard deck**; its due cards show with the skill.
+- `suggest_next_task` offers practice for a skill behind its goal. From Thursday the agenda lists
+  skills behind their weekly goal, and a nudge comes after a week without practice. The weekly
+  review shows the week's practice, and the life timeline has a `practice` kind.
+- Search, trash (a deleted skill comes back with its practice log), export, backups, profiles,
+  the health check and repair hints cover skills. A single session removed with
+  `delete_practice` is not kept in the trash.
+- 60 new tests - suite grew from 5377 to 5437.
+
 **v1.57.0 - Hold On, Look Back, Choose Well**
 - New **buy waiting list**: `add_wish` parks something you want for 14 days (or any wait you
   choose). `get_wishes`, `decide_wish`, `update_wish` and `delete_wish` follow it up. Buying logs

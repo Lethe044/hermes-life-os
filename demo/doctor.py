@@ -498,9 +498,13 @@ def check_planner_data() -> List[Dict[str, Any]]:
          "win(s) have no text, tags that are not a list of words or a date that cannot be read.")
     warn("energy", sum(1 for e in rows("energy") if not energyaudit.valid(e)),
          "energy rating(s) have no activity, an effect outside -2 to 2 or a date that cannot be read.")
+    import skills
+    warn("skills", sum(1 for k in rows("skills") if not skills.valid(k)),
+         "skill(s) have no name, an unknown status, a target or weekly goal that is not a usable number "
+         "or a practice log that is not a list.")
     for name in ("tasks", "subscriptions", "people", "lists", "savings", "symptoms", "notes", "income", "debts",
                  "countdowns", "supplies", "timeblocks", "okrs", "recipes", "mealplan", "trips", "chores", "expiries",
-                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy"):
+                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills"):
         ids = [r["id"] for r in rows(name) if isinstance(r.get("id"), str) and r["id"]]
         dupes = len({i for i in ids if ids.count(i) > 1})
         warn(name, dupes, "id(s) are shared by more than one entry, so editing or deleting by id only reaches "
