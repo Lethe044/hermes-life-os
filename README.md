@@ -56,6 +56,10 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Judge a subscription | "is my gym worth it?" | `get_subscription_value` |
 | Remember what went well | "log a win: I shipped the login page" | `log_win` |
 | See what drains you | "what gives me energy and what takes it?" | `get_energy_audit` |
+| Close the day | "let's close the day" | `start_shutdown`, `close_day` |
+| See what keeps slipping | "which tasks do I keep pushing to tomorrow?" | `get_shutdowns` |
+| Keep a bucket list | "add 'see the northern lights' to my life list" | `add_to_life_list` |
+| Pick a dream to chase | "what from my life list should I work on?" | `suggest_life_list_item` |
 | Split costs with others | "Ali paid 60 for the taxi, split between him and me" | `log_group_expense` |
 | Settle up | "who owes whom on the Lisbon trip?" | `get_group_balances` |
 | Keep meeting notes | "notes from the budget sync; Ali: share the spreadsheet" | `log_meeting` |
@@ -72,13 +76,13 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Undo a mistake | "put the rent task back" | `restore_deleted` |
 | Understand yourself | "what affects my sleep?" | `get_correlations` |
 
-All 375 tools are listed in the [tool reference](docs/TOOLS.md).
+All 384 tools are listed in the [tool reference](docs/TOOLS.md).
 
 ## Contents
 
 - **Start here:** [What it does](#what-it-does) · [Architecture](#architecture) · [Quick start](#quick-start) · [Chat mode](#chat-mode)
 - **Your data:** [Encryption](#encryption-at-rest-optional) · [Automatic backups](#automatic-backups) · [Restore](#restore) · [Health check](#health-check-doctor) · [Data export](#data-export)
-- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Together](#together-shared-expenses--meetings) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
+- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Together](#together-shared-expenses--meetings) · [Days and dreams](#close-the-day--life-list) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
 - **Insights:** [Pattern detection](#pattern-detection) · [Life review](#life-review---the-flagship-retrospective-report) · [Dashboard](#dashboard)
 - **Connect:** [Telegram](#telegram-bot) · [Discord](#discord-bot) · [Slack](#slack-bot) · [Local REST API](#local-rest-api) · [Plugins](#plugin-system-add-your-own-tools-no-fork-required)
 - **Project:** [Project structure](#project-structure) · [What's new](#whats-new) · [Running tests](#running-tests)
@@ -644,6 +648,23 @@ recently deleted list.
   when one is short or over.
 - **Estimate accuracy**: how long finished tasks really took (from focus sessions with the same
   task name) against their estimate. With three such tasks the workload forecast scales by it.
+
+## Close the Day & Life List
+
+```
+"let's close the day"              "move what's left to tomorrow; tomorrow: call the dentist, gym"
+"what keeps slipping?"             "add 'learn to sail' to my life list, by 2028"
+"I saw the northern lights! Tromso, minus 20"      "what dream should I work toward?"
+```
+
+- **Close the day**: `start_shutdown` is read-only, so you see the day before anything moves.
+  `close_day` moves only what was meant for today (plus older overdue tasks if you ask), never
+  repeating tasks, and fills tomorrow's three priorities. Every move is remembered, so
+  `get_shutdowns` can name the tasks moved three times or more: those usually need a smaller first
+  step, a time block or the courage to drop them.
+- **Life list**: dreams with a year, grouped by category. Ticking one off keeps the story, adds a
+  win and shows up in the year review. `suggest_life_list_item` turns a dream into first steps
+  with tools you already have.
 
 ## Together: Shared Expenses & Meetings
 
@@ -2370,6 +2391,26 @@ Not medical or therapeutic advice - a reflection of your own patterns,
 phrased as a nudge, nothing more.
 
 ## What's New
+
+**v1.61.0 - Days and Dreams**
+- New **close the day**, the evening side of `plan_my_day`: `start_shutdown` shows what today
+  brought (tasks, priorities and time blocks done, focus and practice time, wins, money spent),
+  what is still open and what tomorrow holds. `close_day` moves today's unfinished priorities and
+  the open tasks due today to tomorrow (older overdue ones with `include_overdue=true`; repeating
+  tasks stay), sets up to three priorities for tomorrow and logs a win and a note.
+  `get_shutdowns` shows the streak of closed days and the tasks that keep being moved to
+  tomorrow, with what to do about them. From 19:00 a nudge reminds you when the day is still open.
+- New **life list**: `add_to_life_list` keeps the things you want to do in your life, with a
+  category and a year you would like them by. `complete_life_list_item` ticks one off with its
+  story and writes it to the wins journal; `get_life_list`, `update_life_list_item` and
+  `delete_life_list_item`. `suggest_life_list_item` picks one to work toward now and lists first
+  steps (a task, a trip, a savings goal, a skill). Ticked items show in the year review and in
+  the life timeline (`lifelist` kind).
+- Search, trash, export, backups, profiles, the health check and repair hints cover the two new
+  stores.
+- Fix: counts with words ending in a consonant and "y" read "2 prioritys"; they now read
+  "2 priorities" (and "2 batches", "2 boxes") everywhere.
+- 57 new tests - suite grew from 5580 to 5637.
 
 **v1.60.0 - Together**
 - New **shared expenses**: `add_expense_group` (flatmates, a holiday, a club; you are always in

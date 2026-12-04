@@ -9,7 +9,8 @@ repair_hints.py, chores.py, expiries.py, routines.py, gifts.py, decisions.py, we
 trash.py, recledger.py, priorities.py, planday.py, wheel.py, library.py, calendar_export.py, inbox.py, weekly_review.py, flashcards.py, networth.py, projects.py, waiting.py, experiments.py, tripwires.py, workload.py, timeline.py, estimates.py, timebudgets.py, quickadd.py, batching.py,
 wishes.py, belongings.py, capsules.py, subvalue.py, staletasks.py,
 wins.py, energyaudit.py, nexttask.py, skills.py,
-yearreview.py, intentions.py, playbook.py, groups.py, meetings.py and (the pin tools) backup.py, plus the tool name -> module map
+yearreview.py, intentions.py, playbook.py, groups.py, meetings.py,
+shutdown.py, lifelist.py and (the pin tools) backup.py, plus the tool name -> module map
 tools.py uses to dispatch them. Kept apart from those modules so that
 importing tools.py never imports (and never binds to) the storage layer of
 modules that only matter when one of their tools is actually called.
@@ -590,7 +591,7 @@ BACKUP_PIN_SCHEMAS = [
 SEARCH_SCHEMAS = [
     _tool("search_everything", "Search all your planner data at once (tasks, notes, lists, people, subscriptions, "
                                "savings, debts, countdowns, supplies, symptoms, recipes, meal plan, trips, objectives, "
-                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, reminders, habits, goals) for some words. Results are grouped by area "
+                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, reminders, habits, goals) for some words. Results are grouped by area "
                                "with ids you can use in the matching tools. For things you logged, use search_logs.",
           {"query": {"type": "string"},
            "areas": {"type": "array", "items": {"type": "string"}, "description": "Only these areas, e.g. notes, tasks."},
@@ -847,10 +848,10 @@ WORKLOAD_SCHEMAS = [
 TIMELINE_SCHEMAS = [
     _tool("get_life_timeline", "A chronological timeline of what happened: finished tasks and priorities, completed time "
                                "blocks, library items, trips, reviews, wheel check-ins, decisions, things received, "
-                               "experiments, daily health logs, skill practice and meetings.",
+                               "experiments, daily health logs, skill practice, meetings and the life list.",
           {"days": {"type": "integer", "description": "How many days back, 1 to 90, default 7."},
            "kinds": {"type": "string", "description": "Comma separated filter: tasks, priorities, blocks, library, trips, "
-                                                      "reviews, wheel, decisions, waiting, experiments, health, focus, practice, meetings."}}, []),
+                                                      "reviews, wheel, decisions, waiting, experiments, health, focus, practice, meetings, lifelist."}}, []),
 ]
 
 ESTIMATE_SCHEMAS = [
@@ -1101,6 +1102,38 @@ MEETING_SCHEMAS = [
           {"meeting": {"type": "string", "description": "Its title words or id."}}, ["meeting"]),
 ]
 
+SHUTDOWN_SCHEMAS = [
+    _tool("start_shutdown", "Close the day, step one: what got done today, what is still open and what tomorrow holds. "
+                            "Read-only.", {}, []),
+    _tool("close_day", "Close the day: move today's unfinished priorities and tasks due today to tomorrow, set "
+                       "tomorrow's priorities, log a win and a note.",
+          {"roll_over": {"type": "boolean", "description": "Default true."},
+           "include_overdue": {"type": "boolean", "description": "Also move older overdue tasks. Default false."},
+           "tomorrow_priorities": {"type": "array", "items": {"type": "string"}, "description": "Up to 3."},
+           "win": {"type": "string"}, "note": {"type": "string"}}, []),
+    _tool("get_shutdowns", "Closed days: the streak, tasks done on a closed day, notes, and the tasks that keep being "
+                           "moved to tomorrow.", {"days": {"type": "integer", "description": "1 to 365, default 30."}}, []),
+]
+
+_LIFE_REF = {"type": "string", "description": "The item's words or id."}
+
+LIFELIST_SCHEMAS = [
+    _tool("add_to_life_list", "Add something you want to do in your life (a bucket list item), optionally with a category "
+                              "and a year you would like it by.",
+          {"text": {"type": "string"}, "category": {"type": "string"}, "by_year": {"type": "integer"}}, ["text"]),
+    _tool("get_life_list", "Your life list by category: open (default), done or all.",
+          {"filter": {"type": "string", "enum": ["open", "done", "all"]}}, []),
+    _tool("complete_life_list_item", "Tick off a life list item with the story of how it went; it goes to the wins journal.",
+          {"item": _LIFE_REF, "story": {"type": "string"},
+           "date": {"type": "string", "description": "YYYY-MM-DD, default today."},
+           "log_win": {"type": "boolean", "description": "Default true."}}, ["item"]),
+    _tool("update_life_list_item", "Change a life list item: text, category, by_year, story, or done=false to reopen.",
+          {"item": _LIFE_REF, "fields": {"type": "object"}}, ["item", "fields"]),
+    _tool("delete_life_list_item", "Remove a life list item.", {"item": _LIFE_REF}, ["item"]),
+    _tool("suggest_life_list_item", "Which life list item to work toward now, with first steps (a task, a trip, a savings "
+                                    "goal, a skill).", {}, []),
+]
+
 PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_SCHEMAS + AGENDA_SCHEMAS
                    + LIST_SCHEMAS + SAVINGS_SCHEMAS + SYMPTOM_SCHEMAS + NOTE_SCHEMAS
                    + INCOME_SCHEMAS + DEBT_SCHEMAS + COUNTDOWN_SCHEMAS + SUPPLY_SCHEMAS
@@ -1116,7 +1149,7 @@ PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_S
                    + BATCH_SCHEMAS + WISH_SCHEMAS + BELONGING_SCHEMAS + CAPSULE_SCHEMAS
                    + SUBVALUE_SCHEMAS + STALE_TASK_SCHEMAS + WIN_SCHEMAS + ENERGY_SCHEMAS
                    + NEXT_TASK_SCHEMAS + SKILL_SCHEMAS + YEAR_REVIEW_SCHEMAS + INTENTION_SCHEMAS
-                   + PLAYBOOK_SCHEMAS + GROUP_SCHEMAS + MEETING_SCHEMAS)
+                   + PLAYBOOK_SCHEMAS + GROUP_SCHEMAS + MEETING_SCHEMAS + SHUTDOWN_SCHEMAS + LIFELIST_SCHEMAS)
 
 TOOL_MODULES: Dict[str, str] = {}
 for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBSCRIPTION_SCHEMAS, "subscriptions"),
@@ -1142,6 +1175,7 @@ for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBS
                           (WIN_SCHEMAS, "wins"), (ENERGY_SCHEMAS, "energyaudit"), (NEXT_TASK_SCHEMAS, "nexttask"),
                           (SKILL_SCHEMAS, "skills"), (YEAR_REVIEW_SCHEMAS, "yearreview"),
                           (INTENTION_SCHEMAS, "intentions"), (PLAYBOOK_SCHEMAS, "playbook"),
-                          (GROUP_SCHEMAS, "groups"), (MEETING_SCHEMAS, "meetings")):
+                          (GROUP_SCHEMAS, "groups"), (MEETING_SCHEMAS, "meetings"),
+                          (SHUTDOWN_SCHEMAS, "shutdown"), (LIFELIST_SCHEMAS, "lifelist")):
     for _s in _schemas:
         TOOL_MODULES[_s["function"]["name"]] = _module

@@ -393,6 +393,20 @@ def _meetings(r):
                 f"delete_meeting(meeting={r['id']!r}) and log it again with log_meeting")
 
 
+def _shutdowns(r):
+    import shutdown
+    if not shutdown.valid(r):
+        return ("an unreadable date or numbers", "it is only history: close the day again with close_day, or leave it "
+                "(it drops out after 400 days)")
+
+
+def _lifelist(r):
+    import lifelist
+    if not lifelist.valid(r):
+        return ("no text, an unusable year or done date",
+                f"update_life_list_item(item={r['id']!r}, fields={{'by_year': '', 'done': False}}) or delete_life_list_item")
+
+
 def _trash(r):
     import storage
     if r.get("store") not in storage.DATA_STORES or r.get("store") == "trash" or not isinstance(r.get("rows"), list):
@@ -420,6 +434,7 @@ CHECKS: List[Tuple[str, Check]] = [
     ("wins", _wins), ("energy", _energy), ("skills", _skills),
     ("yearreviews", _yearreviews), ("intentions", _intentions), ("principles", _principles),
     ("groups", _groups), ("meetings", _meetings),
+    ("shutdowns", _shutdowns), ("lifelist", _lifelist),
 ]
 
 
