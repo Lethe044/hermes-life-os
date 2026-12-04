@@ -8,7 +8,7 @@ supplies.py, timeblocks.py, okrs.py, recipes.py, trips.py, finder.py, closing.py
 repair_hints.py, chores.py, expiries.py, routines.py, gifts.py, decisions.py, weekahead.py,
 trash.py, recledger.py, priorities.py, planday.py, wheel.py, library.py, calendar_export.py, inbox.py, weekly_review.py, flashcards.py, networth.py, projects.py, waiting.py, experiments.py, tripwires.py, workload.py, timeline.py, estimates.py, timebudgets.py, quickadd.py, batching.py,
 wishes.py, belongings.py, capsules.py, subvalue.py, staletasks.py,
-wins.py, energyaudit.py, nexttask.py and (the pin tools) backup.py, plus the tool name -> module map
+wins.py, energyaudit.py, nexttask.py, skills.py and (the pin tools) backup.py, plus the tool name -> module map
 tools.py uses to dispatch them. Kept apart from those modules so that
 importing tools.py never imports (and never binds to) the storage layer of
 modules that only matter when one of their tools is actually called.
@@ -589,7 +589,7 @@ BACKUP_PIN_SCHEMAS = [
 SEARCH_SCHEMAS = [
     _tool("search_everything", "Search all your planner data at once (tasks, notes, lists, people, subscriptions, "
                                "savings, debts, countdowns, supplies, symptoms, recipes, meal plan, trips, objectives, "
-                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, reminders, habits, goals) for some words. Results are grouped by area "
+                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, reminders, habits, goals) for some words. Results are grouped by area "
                                "with ids you can use in the matching tools. For things you logged, use search_logs.",
           {"query": {"type": "string"},
            "areas": {"type": "array", "items": {"type": "string"}, "description": "Only these areas, e.g. notes, tasks."},
@@ -846,10 +846,10 @@ WORKLOAD_SCHEMAS = [
 TIMELINE_SCHEMAS = [
     _tool("get_life_timeline", "A chronological timeline of what happened: finished tasks and priorities, completed time "
                                "blocks, library items, trips, reviews, wheel check-ins, decisions, things received, "
-                               "experiments and daily health logs.",
+                               "experiments, daily health logs and skill practice.",
           {"days": {"type": "integer", "description": "How many days back, 1 to 90, default 7."},
            "kinds": {"type": "string", "description": "Comma separated filter: tasks, priorities, blocks, library, trips, "
-                                                      "reviews, wheel, decisions, waiting, experiments, health, focus."}}, []),
+                                                      "reviews, wheel, decisions, waiting, experiments, health, focus, practice."}}, []),
 ]
 
 ESTIMATE_SCHEMAS = [
@@ -978,6 +978,38 @@ NEXT_TASK_SCHEMAS = [
            "energy": {"type": "string", "enum": ["low", "normal", "high"]}}, []),
 ]
 
+_SKILL_REF = {"type": "string", "description": "The skill's name (or part of it) or id."}
+
+SKILL_SCHEMAS = [
+    _tool("add_skill", "Start tracking a skill you practise (guitar, Spanish, drawing): a target in hours and an optional "
+                       "weekly goal in minutes.",
+          {"name": {"type": "string"},
+           "target_hours": {"type": "number", "description": "1 to 20000, default 100."},
+           "weekly_minutes": {"type": "integer", "description": "Weekly practice goal, 0 to 3000 (0 = none)."},
+           "why": {"type": "string"},
+           "deck": {"type": "string", "description": "A flashcard deck that belongs to this skill."}},
+          ["name"]),
+    _tool("get_skills", "Every skill with hours practised, level, this week against the goal, streak and last practice.", {}, []),
+    _tool("get_skill", "One skill in detail: level, pace, when the target is reached, last 8 weeks, planned blocks, due "
+                       "flashcards and recent sessions.", {"skill": _SKILL_REF}, ["skill"]),
+    _tool("log_practice", "Log a practice session. Crossing an hour milestone or the target is added to the wins journal.",
+          {"skill": _SKILL_REF, "minutes": {"type": "integer", "description": "1 to 720."},
+           "date": {"type": "string", "description": "YYYY-MM-DD, default today."},
+           "quality": {"type": "integer", "description": "How it went, 1 to 5."},
+           "note": {"type": "string"},
+           "log_win": {"type": "boolean", "description": "Default true: milestones go to the wins journal."}},
+          ["skill", "minutes"]),
+    _tool("delete_practice", "Remove a practice session logged by mistake (the latest one unless a session id is given).",
+          {"skill": _SKILL_REF, "session": {"type": "string", "description": "The session id from get_skill, or 'last'."}},
+          ["skill"]),
+    _tool("update_skill", "Change a skill: name, target_hours, weekly_minutes, why, deck or status (active, paused).",
+          {"skill": _SKILL_REF, "fields": {"type": "object"}}, ["skill", "fields"]),
+    _tool("delete_skill", "Delete a skill and its practice log.", {"skill": _SKILL_REF}, ["skill"]),
+    _tool("plan_practice", "Propose (or with apply=true create) practice time blocks in this week's free gaps for skills "
+                           "behind their weekly goal. Finishing such a block logs the practice.",
+          {"skill": _SKILL_REF, "apply": {"type": "boolean", "description": "Default false: only show the proposal."}}, []),
+]
+
 PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_SCHEMAS + AGENDA_SCHEMAS
                    + LIST_SCHEMAS + SAVINGS_SCHEMAS + SYMPTOM_SCHEMAS + NOTE_SCHEMAS
                    + INCOME_SCHEMAS + DEBT_SCHEMAS + COUNTDOWN_SCHEMAS + SUPPLY_SCHEMAS
@@ -992,7 +1024,7 @@ PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_S
                    + ESTIMATE_SCHEMAS + TIMEBUDGET_SCHEMAS + QUICKADD_SCHEMAS
                    + BATCH_SCHEMAS + WISH_SCHEMAS + BELONGING_SCHEMAS + CAPSULE_SCHEMAS
                    + SUBVALUE_SCHEMAS + STALE_TASK_SCHEMAS + WIN_SCHEMAS + ENERGY_SCHEMAS
-                   + NEXT_TASK_SCHEMAS)
+                   + NEXT_TASK_SCHEMAS + SKILL_SCHEMAS)
 
 TOOL_MODULES: Dict[str, str] = {}
 for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBSCRIPTION_SCHEMAS, "subscriptions"),
@@ -1015,6 +1047,7 @@ for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBS
                           (TIMEBUDGET_SCHEMAS, "timebudgets"), (QUICKADD_SCHEMAS, "quickadd"), (BATCH_SCHEMAS, "batching"),
                           (WISH_SCHEMAS, "wishes"), (BELONGING_SCHEMAS, "belongings"), (CAPSULE_SCHEMAS, "capsules"),
                           (SUBVALUE_SCHEMAS, "subvalue"), (STALE_TASK_SCHEMAS, "staletasks"),
-                          (WIN_SCHEMAS, "wins"), (ENERGY_SCHEMAS, "energyaudit"), (NEXT_TASK_SCHEMAS, "nexttask")):
+                          (WIN_SCHEMAS, "wins"), (ENERGY_SCHEMAS, "energyaudit"), (NEXT_TASK_SCHEMAS, "nexttask"),
+                          (SKILL_SCHEMAS, "skills")):
     for _s in _schemas:
         TOOL_MODULES[_s["function"]["name"]] = _module

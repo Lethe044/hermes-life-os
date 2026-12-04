@@ -28,7 +28,7 @@ HEADING = {"tasks": "Tasks", "body": "Body metrics", "subscriptions": "Subscript
            "waiting": "Waiting for", "experiments": "Experiments", "tripwires": "Tripwires", "estimates": "Estimate accuracy", "timebudgets": "Time budgets", "quickadd": "Quick add", "batching": "Task batching",
            "wishes": "Buy waiting list", "belongings": "Where things are", "capsules": "Time capsules",
            "subvalue": "Subscription value", "staletasks": "Stale tasks",
-           "wins": "Wins journal", "energyaudit": "Energy audit", "nexttask": "What to do now",
+           "wins": "Wins journal", "energyaudit": "Energy audit", "nexttask": "What to do now", "skills": "Skills and practice",
            "workload": "Workload forecast", "timeline": "Life timeline"}
 
 

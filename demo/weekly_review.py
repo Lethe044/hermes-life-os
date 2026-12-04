@@ -110,6 +110,11 @@ def facts() -> Dict[str, Any]:
     except Exception:  # noqa: BLE001
         pass
     try:
+        import skills
+        out["practice"] = skills.week_lines()
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         import workload
         out["overloaded"] = [x["date"] for x in workload.forecast(7)["days"] if x["status"] == "overloaded"]
     except Exception:  # noqa: BLE001
@@ -131,6 +136,8 @@ def start_text() -> str:
         lines.append(f"- Overdue: {len(f['overdue'])} (e.g. {', '.join(f['overdue'][:3])})")
     if f.get("wins"):
         lines.append(f"- Wins logged: {len(f['wins'])} (e.g. {', '.join(f['wins'][:3])})")
+    if f.get("practice"):
+        lines.append("- Practice: " + ", ".join(f["practice"][:5]))
     if f.get("inbox"):
         lines.append(f"- Inbox: {kit.plural(f['inbox'], 'unsorted item')}")
     if "wheel" in f:

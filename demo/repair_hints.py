@@ -344,6 +344,17 @@ def _energy(r):
                 f"delete_energy_entry(entry={r['id']!r}) and rate it again with log_energy_activity")
 
 
+def _skills(r):
+    import skills
+    if not isinstance(r.get("name"), str) or not r["name"].strip():
+        return ("no name", f"delete_skill(skill={r['id']!r})")
+    if r.get("status") not in skills.STATUSES:
+        return ("an unknown status", f"update_skill(skill={r['id']!r}, fields={{'status': 'active'}})")
+    if not skills.valid(r):
+        return ("a target, weekly goal or practice log that cannot be used",
+                f"update_skill(skill={r['id']!r}, fields={{'target_hours': 100, 'weekly_minutes': 0}})")
+
+
 def _trash(r):
     import storage
     if r.get("store") not in storage.DATA_STORES or r.get("store") == "trash" or not isinstance(r.get("rows"), list):
@@ -368,7 +379,7 @@ CHECKS: List[Tuple[str, Check]] = [
     ("trash", _trash), ("recs", _recs), ("priorities", _priorities), ("wheel", _wheel), ("library", _library), ("inbox", _inbox), ("reviews", _reviews), ("cards", _cards), ("networth", _networth), ("projects", _projects), ("waiting", _waiting),
     ("experiments", _experiments), ("tripwires", _tripwires),
     ("timebudgets", _timebudgets), ("wishes", _wishes), ("belongings", _belongings), ("capsules", _capsules),
-    ("wins", _wins), ("energy", _energy),
+    ("wins", _wins), ("energy", _energy), ("skills", _skills),
 ]
 
 

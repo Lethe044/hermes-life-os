@@ -6,7 +6,8 @@ you have, the open task (or today's priority) that is most worth doing now,
 with the reasons and two alternatives. Today's priorities come first, then
 overdue and soon-due work and high priority; a task whose estimate does not fit
 the time is left out (30 minutes is assumed without an estimate). With low
-energy short tasks are preferred, with high energy the big ones.
+energy short tasks are preferred, with high energy the big ones. Skills behind their weekly practice goal are
+candidates too (log_practice when done).
 
 Read-only and network-free: nothing is completed or scheduled.
 """
@@ -106,6 +107,18 @@ def candidates(minutes: Optional[int] = None, energy: str = "normal") -> Dict[st
         picks.append({"text": t["text"], "id": t.get("id"), "minutes": est, "score": score,
                       "estimated": isinstance(t.get("minutes"), int) and not isinstance(t.get("minutes"), bool),
                       "due": t.get("due"), "why": why})
+    try:
+        import skills
+        for k in skills.next_candidates():
+            size = max(15, min(k["need"], minutes or 30, 60))
+            if minutes is not None and size > minutes:
+                continue
+            score = 25 + (10 if energy == "high" else 0)
+            picks.append({"text": f"Practice {k['name']}", "id": k["id"], "minutes": size, "score": score,
+                          "estimated": True, "due": None, "kind": "skill",
+                          "why": [f"{k['name']} is {k['need']} min behind this week's goal"]})
+    except Exception:  # noqa: BLE001 - skills are a bonus, never a blocker
+        pass
     for p in free:
         picks.append({"text": p["text"], "id": p.get("id"), "minutes": None, "score": 100, "estimated": False,
                       "due": None, "why": ["one of today's priorities"], "priority": True})
@@ -123,7 +136,7 @@ def format_pick(data: Dict[str, Any], minutes: Optional[int], energy: str) -> st
         return "No open tasks or priorities. Add one with add_task or quick_add, or enjoy the free time."
     best = picks[0]
     size = "" if best["minutes"] is None else f" (~{best['minutes']} min{'' if best['estimated'] else ', no estimate'})"
-    kind = "priority" if best.get("priority") else "task"
+    kind = best.get("kind") or ("priority" if best.get("priority") else "task")
     why = "; ".join(best["why"]) or "the oldest open task"
     lines = [f"Do this now: {best['text']}{size} [{kind} id={best['id']}]", f"Why: {why}."]
     if len(picks) > 1:
