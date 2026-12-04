@@ -31,6 +31,9 @@ CASES = [
     ("delete_win", [("log_win", {"text": "Shipped v2"})], {"win": "shipped"}, "wins", "Shipped v2"),
     ("delete_energy_entry", [("log_energy_activity", {"activity": "Team meeting", "effect": -1})], {"entry": "team"}, "energy", "Team meeting"),
     ("delete_skill", [("add_skill", {"name": "Guitar"})], {"skill": "guitar"}, "skills", "Guitar"),
+    ("delete_year_review", [("save_year_review", {"year": 2025, "word": "Calm"})], {"year": "2025"}, "yearreviews", "Year review 2025"),
+    ("delete_intention", [("set_intentions", {"intentions": ["Walk daily"]})], {"intention": "walk"}, "intentions", "Walk daily"),
+    ("delete_principle", [("add_principle", {"text": "Sleep on big decisions"})], {"principle": "sleep"}, "principles", "Sleep on big decisions"),
     ("delete_time_capsule", [("add_time_capsule", {"message": "hi", "open_on": "in 1 year", "title": "Future me"})], {"capsule": "future"}, "capsules", "Future me"),
 ]
 

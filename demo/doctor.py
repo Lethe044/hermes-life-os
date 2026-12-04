@@ -502,9 +502,18 @@ def check_planner_data() -> List[Dict[str, Any]]:
     warn("skills", sum(1 for k in rows("skills") if not skills.valid(k)),
          "skill(s) have no name, an unknown status, a target or weekly goal that is not a usable number "
          "or a practice log that is not a list.")
+    import intentions
+    import playbook
+    import yearreview
+    warn("yearreviews", sum(1 for y in rows("yearreviews") if not yearreview.valid(y)),
+         "year review(s) have no usable year, a rating outside 1-5 or text fields that are not text.")
+    warn("intentions", sum(1 for i in rows("intentions") if not intentions.valid(i)),
+         "intention(s) have no text, no usable year or check-ins that are not a mapping.")
+    warn("principles", sum(1 for p in rows("principles") if not playbook.valid(p)),
+         "principle(s) have no text or tags that are not a list of words.")
     for name in ("tasks", "subscriptions", "people", "lists", "savings", "symptoms", "notes", "income", "debts",
                  "countdowns", "supplies", "timeblocks", "okrs", "recipes", "mealplan", "trips", "chores", "expiries",
-                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills"):
+                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills", "yearreviews", "intentions", "principles"):
         ids = [r["id"] for r in rows(name) if isinstance(r.get("id"), str) and r["id"]]
         dupes = len({i for i in ids if ids.count(i) > 1})
         warn(name, dupes, "id(s) are shared by more than one entry, so editing or deleting by id only reaches "

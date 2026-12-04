@@ -8,7 +8,8 @@ supplies.py, timeblocks.py, okrs.py, recipes.py, trips.py, finder.py, closing.py
 repair_hints.py, chores.py, expiries.py, routines.py, gifts.py, decisions.py, weekahead.py,
 trash.py, recledger.py, priorities.py, planday.py, wheel.py, library.py, calendar_export.py, inbox.py, weekly_review.py, flashcards.py, networth.py, projects.py, waiting.py, experiments.py, tripwires.py, workload.py, timeline.py, estimates.py, timebudgets.py, quickadd.py, batching.py,
 wishes.py, belongings.py, capsules.py, subvalue.py, staletasks.py,
-wins.py, energyaudit.py, nexttask.py, skills.py and (the pin tools) backup.py, plus the tool name -> module map
+wins.py, energyaudit.py, nexttask.py, skills.py,
+yearreview.py, intentions.py, playbook.py and (the pin tools) backup.py, plus the tool name -> module map
 tools.py uses to dispatch them. Kept apart from those modules so that
 importing tools.py never imports (and never binds to) the storage layer of
 modules that only matter when one of their tools is actually called.
@@ -589,7 +590,7 @@ BACKUP_PIN_SCHEMAS = [
 SEARCH_SCHEMAS = [
     _tool("search_everything", "Search all your planner data at once (tasks, notes, lists, people, subscriptions, "
                                "savings, debts, countdowns, supplies, symptoms, recipes, meal plan, trips, objectives, "
-                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, reminders, habits, goals) for some words. Results are grouped by area "
+                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, reminders, habits, goals) for some words. Results are grouped by area "
                                "with ids you can use in the matching tools. For things you logged, use search_logs.",
           {"query": {"type": "string"},
            "areas": {"type": "array", "items": {"type": "string"}, "description": "Only these areas, e.g. notes, tasks."},
@@ -1010,6 +1011,51 @@ SKILL_SCHEMAS = [
           {"skill": _SKILL_REF, "apply": {"type": "boolean", "description": "Default false: only show the proposal."}}, []),
 ]
 
+_YEAR = {"type": "integer", "description": "The calendar year; by default the current one from November, else the last one."}
+
+YEAR_REVIEW_SCHEMAS = [
+    _tool("start_year_review", "Begin a year review: the facts of one calendar year from all your planner data (tasks, "
+                               "projects, books, trips, wins, practice, focus, decisions, experiments, money not spent, "
+                               "intentions) and the questions to answer.", {"year": _YEAR}, []),
+    _tool("save_year_review", "Save a year review: highlights, lessons, one word for the next year, up to five intentions "
+                              "for the next year (set as its intentions) and a 1-5 rating. Saving again replaces it.",
+          {"year": _YEAR, "highlights": {"type": "string"}, "lessons": {"type": "string"},
+           "word": {"type": "string"}, "intentions": {"type": "array", "items": {"type": "string"}},
+           "rating": {"type": "integer", "description": "1 to 5."}}, []),
+    _tool("get_year_reviews", "Saved year reviews, newest first.", {}, []),
+    _tool("delete_year_review", "Delete the year review of a year.",
+          {"year": {"type": "string", "description": "The year or the review id."}}, ["year"]),
+]
+
+_INTENTION_REF = {"type": "string", "description": "The intention's words or id."}
+
+INTENTION_SCHEMAS = [
+    _tool("set_intentions", "Set up to five intentions (directions, not numeric goals) for a year.",
+          {"intentions": {"type": "array", "items": {"type": "string"}},
+           "year": {"type": "integer", "description": "Last, this or next year; default this year."}}, ["intentions"]),
+    _tool("check_in_intention", "Monthly check-in: rate how you lived an intention, 1 (not at all) to 5 (fully). In the "
+                                "first week of a month it is for the month before.",
+          {"intention": _INTENTION_REF, "rating": {"type": "integer"},
+           "month": {"type": "string", "description": "YYYY-MM, default as described."},
+           "note": {"type": "string"}}, ["intention", "rating"]),
+    _tool("get_intentions", "A year's intentions with their monthly ratings side by side.",
+          {"year": {"type": "integer", "description": "Default this year."}}, []),
+    _tool("delete_intention", "Delete an intention and its check-ins.", {"intention": _INTENTION_REF}, ["intention"]),
+]
+
+PLAYBOOK_SCHEMAS = [
+    _tool("add_principle", "Add a principle to your personal playbook: a short rule you learned and want to keep.",
+          {"text": {"type": "string"}, "tags": {"type": "array", "items": {"type": "string"}},
+           "source": {"type": "string", "description": "Where it came from, as harvest_lessons shows it."}}, ["text"]),
+    _tool("get_playbook", "Your principles, optionally only those with some words or a tag.",
+          {"query": {"type": "string"}, "tag": {"type": "string"}}, []),
+    _tool("harvest_lessons", "Lessons from reviewed decisions, weekly and year reviews and concluded experiments that are "
+                             "not yet in your playbook, each with the call that adds it. Read-only.",
+          {"days": {"type": "integer", "description": "7 to 3650, default 365."}}, []),
+    _tool("delete_principle", "Remove a principle from your playbook.",
+          {"principle": {"type": "string", "description": "Its words or id."}}, ["principle"]),
+]
+
 PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_SCHEMAS + AGENDA_SCHEMAS
                    + LIST_SCHEMAS + SAVINGS_SCHEMAS + SYMPTOM_SCHEMAS + NOTE_SCHEMAS
                    + INCOME_SCHEMAS + DEBT_SCHEMAS + COUNTDOWN_SCHEMAS + SUPPLY_SCHEMAS
@@ -1024,7 +1070,8 @@ PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_S
                    + ESTIMATE_SCHEMAS + TIMEBUDGET_SCHEMAS + QUICKADD_SCHEMAS
                    + BATCH_SCHEMAS + WISH_SCHEMAS + BELONGING_SCHEMAS + CAPSULE_SCHEMAS
                    + SUBVALUE_SCHEMAS + STALE_TASK_SCHEMAS + WIN_SCHEMAS + ENERGY_SCHEMAS
-                   + NEXT_TASK_SCHEMAS + SKILL_SCHEMAS)
+                   + NEXT_TASK_SCHEMAS + SKILL_SCHEMAS + YEAR_REVIEW_SCHEMAS + INTENTION_SCHEMAS
+                   + PLAYBOOK_SCHEMAS)
 
 TOOL_MODULES: Dict[str, str] = {}
 for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBSCRIPTION_SCHEMAS, "subscriptions"),
@@ -1048,6 +1095,7 @@ for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBS
                           (WISH_SCHEMAS, "wishes"), (BELONGING_SCHEMAS, "belongings"), (CAPSULE_SCHEMAS, "capsules"),
                           (SUBVALUE_SCHEMAS, "subvalue"), (STALE_TASK_SCHEMAS, "staletasks"),
                           (WIN_SCHEMAS, "wins"), (ENERGY_SCHEMAS, "energyaudit"), (NEXT_TASK_SCHEMAS, "nexttask"),
-                          (SKILL_SCHEMAS, "skills")):
+                          (SKILL_SCHEMAS, "skills"), (YEAR_REVIEW_SCHEMAS, "yearreview"),
+                          (INTENTION_SCHEMAS, "intentions"), (PLAYBOOK_SCHEMAS, "playbook")):
     for _s in _schemas:
         TOOL_MODULES[_s["function"]["name"]] = _module

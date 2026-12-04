@@ -56,6 +56,10 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Judge a subscription | "is my gym worth it?" | `get_subscription_value` |
 | Remember what went well | "log a win: I shipped the login page" | `log_win` |
 | See what drains you | "what gives me energy and what takes it?" | `get_energy_audit` |
+| Look back on the year | "let's do my year review for 2026" | `start_year_review` |
+| Set intentions | "my intentions for next year: walk daily, read more" | `set_intentions` |
+| Rate the month | "walking went 4 out of 5 in November" | `check_in_intention` |
+| Keep what you learned | "which lessons have I not written down as principles?" | `harvest_lessons` |
 | Get better at something | "track guitar, 100 hours, two hours a week" | `add_skill` |
 | Log practice | "I practised guitar for 40 minutes, it went well" | `log_practice` |
 | Make room to practise | "plan my guitar practice this week" | `plan_practice` |
@@ -64,13 +68,13 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Undo a mistake | "put the rent task back" | `restore_deleted` |
 | Understand yourself | "what affects my sleep?" | `get_correlations` |
 
-All 353 tools are listed in the [tool reference](docs/TOOLS.md).
+All 365 tools are listed in the [tool reference](docs/TOOLS.md).
 
 ## Contents
 
 - **Start here:** [What it does](#what-it-does) · [Architecture](#architecture) · [Quick start](#quick-start) · [Chat mode](#chat-mode)
 - **Your data:** [Encryption](#encryption-at-rest-optional) · [Automatic backups](#automatic-backups) · [Restore](#restore) · [Health check](#health-check-doctor) · [Data export](#data-export)
-- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
+- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
 - **Insights:** [Pattern detection](#pattern-detection) · [Life review](#life-review---the-flagship-retrospective-report) · [Dashboard](#dashboard)
 - **Connect:** [Telegram](#telegram-bot) · [Discord](#discord-bot) · [Slack](#slack-bot) · [Local REST API](#local-rest-api) · [Plugins](#plugin-system-add-your-own-tools-no-fork-required)
 - **Project:** [Project structure](#project-structure) · [What's new](#whats-new) · [Running tests](#running-tests)
@@ -636,6 +640,24 @@ recently deleted list.
   when one is short or over.
 - **Estimate accuracy**: how long finished tasks really took (from focus sessions with the same
   task name) against their estimate. With three such tasks the workload forecast scales by it.
+
+## Year in Review, Intentions & Playbook
+
+```
+"let's do my year review"                     "my word for 2027 is Steady"
+"intentions for 2027: walk daily; read more"  "walking went 4 out of 5 in November"
+"what lessons have I not kept yet?"           "add a principle: sleep on big decisions"
+```
+
+- **Year review**: the facts of a calendar year come from data Hermes already has, so the review
+  starts from what happened, not from memory. From November the current year is the default,
+  before that the last one. The answers are kept, one review per year.
+- **Intentions**: up to five a year, rated once a month from 1 to 5. In the first week of a month
+  the check-in is for the month that just ended, which is when the agenda and a nudge ask for it.
+  `get_intentions` lines the months up (`. 4 3 . 5`), so drift shows early.
+- **Playbook**: short principles in your own words. `harvest_lessons` finds the lessons you wrote
+  in decision reviews, weekly and year reviews, plus what concluded experiments showed, and leaves
+  out what the playbook already holds. One principle a day comes back in the agenda.
 
 ## Skills & Practice
 
@@ -2326,6 +2348,27 @@ Not medical or therapeutic advice - a reflection of your own patterns,
 phrased as a nudge, nothing more.
 
 ## What's New
+
+**v1.59.0 - Year in Review**
+- New **year review**: `start_year_review` gathers one calendar year from all your planner data
+  (tasks and priorities done, projects finished, books and shows finished, trips, wins, practice
+  hours per skill, focus hours, decisions and experiments, weekly reviews, money not spent,
+  subscriptions cancelled, time capsules and how the year's intentions went), then asks five
+  questions. `save_year_review` keeps highlights, lessons, a word for the next year, a rating and
+  up to five intentions; `get_year_reviews` and `delete_year_review`.
+- New **intentions for the year**: `set_intentions` (up to five directions, not numeric goals),
+  `check_in_intention` (a 1-5 rating each month, with a note), `get_intentions` (the months side
+  by side) and `delete_intention`. In the first week of a month the agenda and a nudge ask for the
+  check-in of the month that just ended. Saving a year review sets the next year's intentions.
+- New **personal playbook**: `add_principle`, `get_playbook` (search by words or tag) and
+  `delete_principle`. `harvest_lessons` collects the lessons of reviewed decisions, weekly and year
+  reviews and concluded experiments that are not in the playbook yet, each with the call that
+  adds it. The agenda shows one principle a day, in turn.
+- Search, trash, export, backups, profiles, the health check and repair hints cover the three new
+  stores.
+- Fix: `hermes-life-os-tool` no longer prints a `BrokenPipeError` traceback when its output is cut
+  short, as in `hermes-life-os-tool run get_belongings | head -3`.
+- 75 new tests - suite grew from 5437 to 5512.
 
 **v1.58.0 - Skills and Practice**
 - New **skills**: `add_skill` tracks something you are getting better at (an instrument, a
