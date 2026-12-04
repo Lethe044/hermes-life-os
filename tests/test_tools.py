@@ -14,7 +14,7 @@ def run_days(tools, monkeypatch, habit, days, offset=0):
     """Checks `habit` in on `days` consecutive days (one check-in per day, as in real
     use) starting `offset` days after 2026-10-01, then leaves the clock on the day
     after the last one. Returns the last reply."""
-    from datetime import datetime, timedelta
+    from datetime import datetime, timedelta, timezone
     import clock
     base = datetime(2026, 10, 1, 9, 0)
     result = None
@@ -294,9 +294,9 @@ class TestGetDayOfWeekInsightsTool:
         assert "Not enough logged days" in result
 
     def test_with_two_different_weekdays_returns_insight(self, tools):
-        from datetime import datetime, timedelta
+        from datetime import datetime, timedelta, timezone
         for offset in range(1, 30):
-            dt = datetime.utcnow() - timedelta(days=offset)
+            dt = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=offset)
             if dt.weekday() in (0, 3):
                 score = 9 if dt.weekday() == 0 else 2
                 tools.dispatch_tool("remember", {
@@ -486,9 +486,9 @@ class TestGetHabitMoodImpactTool:
         assert "Not enough overlapping" in result
 
     def test_with_overlapping_data_shows_comparison(self, tools):
-        from datetime import datetime, timedelta
-        d1 = (datetime.utcnow() - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        d2 = (datetime.utcnow() - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        from datetime import datetime, timedelta, timezone
+        d1 = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        d2 = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
         tools.dispatch_tool("remember", {"type": "habit_completion", "habit": "meditate",
                                           "completed": True, "timestamp": d1})
         tools.dispatch_tool("remember", {"type": "mood", "score": 9, "timestamp": d1})
@@ -627,7 +627,7 @@ class TestGetInsightsDigestTool:
         assert "Nothing stood out" in result
 
     def test_with_data_surfaces_finding(self, tools):
-        from datetime import datetime, timedelta
+        from datetime import datetime, timedelta, timezone
         # log_workout files the session under the LOCAL date, so the mood
         # entries must use local dates too. With utcnow() this failed every
         # night between 00:00 and the UTC offset (e.g. 00:00-03:00 in UTC+3),
@@ -761,8 +761,8 @@ class TestDetectPatternsTool:
 
 class TestGetCorrelationInsightsTool:
     def _recent_date(self, days_ago: int) -> str:
-        from datetime import datetime, timedelta
-        return (datetime.utcnow() - timedelta(days=days_ago)).strftime("%Y-%m-%d")
+        from datetime import datetime, timedelta, timezone
+        return (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days_ago)).strftime("%Y-%m-%d")
 
     def _log_sleep_mood_pairs(self, tools, sleep_vals, mood_vals, start_days_ago=20):
         for i, (s, m) in enumerate(zip(sleep_vals, mood_vals)):
@@ -1445,8 +1445,8 @@ class TestOnThisDayTool:
 
     def test_finds_entry_from_previous_year(self, tools):
         from storage import write_memory
-        from datetime import datetime
-        today = datetime.utcnow()
+        from datetime import datetime, timezone
+        today = datetime.now(timezone.utc).replace(tzinfo=None)
         last_year_str = f"{today.year - 1}-{today.month:02d}-{today.day:02d}T09:00:00Z"
         write_memory({"type": "mood", "content": "was a great day", "score": 8,
                       "timestamp": last_year_str})
@@ -1456,8 +1456,8 @@ class TestOnThisDayTool:
 
     def test_multiple_years_sorted_most_recent_first(self, tools):
         from storage import write_memory
-        from datetime import datetime
-        today = datetime.utcnow()
+        from datetime import datetime, timezone
+        today = datetime.now(timezone.utc).replace(tzinfo=None)
         write_memory({"type": "mood", "content": "three years back", "score": 5,
                       "timestamp": f"{today.year - 3}-{today.month:02d}-{today.day:02d}T09:00:00Z"})
         write_memory({"type": "mood", "content": "one year back", "score": 7,

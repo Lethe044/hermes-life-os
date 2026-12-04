@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import importlib
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -27,7 +27,7 @@ def dream_recap(tmp_path, monkeypatch):
 
 
 def _write_dream(storage, days_ago, symbols=None, emotions=None, tone="neutral", vividness=5):
-    dt = datetime.utcnow() - timedelta(days=days_ago)
+    dt = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days_ago)
     storage.write_memory({
         "type": "dream", "content": "dream", "symbols": symbols or [],
         "emotions": emotions or [], "tone": tone, "vividness": vividness,

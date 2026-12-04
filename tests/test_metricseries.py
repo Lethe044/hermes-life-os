@@ -24,8 +24,8 @@ def test_values_and_day_minus(planner):
 
 def test_load_daily_reads_the_journal(planner):
     import metricseries as ms, storage
-    from datetime import datetime, timedelta
-    ts = (datetime.utcnow() - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    from datetime import datetime, timedelta, timezone
+    ts = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
     storage.write_memory({"type": "mood", "score": 6, "content": "ok", "timestamp": ts})
     storage.write_memory({"type": "mood", "score": 8, "content": "ok", "timestamp": ts})
     assert list(ms.load_daily().values()) == [{"mood": 7.0}]

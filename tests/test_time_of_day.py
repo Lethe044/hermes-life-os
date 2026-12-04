@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import importlib
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -27,7 +27,7 @@ def time_of_day(tmp_path, monkeypatch):
 
 
 def _write_mood_at_hour(storage, hour: int, value: float, days_ago: int = 1):
-    dt = (datetime.utcnow() - timedelta(days=days_ago)).replace(hour=hour, minute=0, second=0)
+    dt = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days_ago)).replace(hour=hour, minute=0, second=0)
     storage.write_memory({
         "type": "mood", "content": "feeling", "score": value,
         "timestamp": dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -81,10 +81,10 @@ class TestComputeTimeOfDayPatterns:
     def test_stress_lower_is_better(self, time_of_day):
         import storage
         for i in range(1, 8):
-            dt = (datetime.utcnow() - timedelta(days=i)).replace(hour=8, minute=0, second=0)
+            dt = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=i)).replace(hour=8, minute=0, second=0)
             storage.write_memory({"type": "stress", "content": "s", "score": 8.0,
                                    "timestamp": dt.strftime("%Y-%m-%dT%H:%M:%SZ")})
-            dt2 = (datetime.utcnow() - timedelta(days=i)).replace(hour=20, minute=0, second=0)
+            dt2 = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=i)).replace(hour=20, minute=0, second=0)
             storage.write_memory({"type": "stress", "content": "s", "score": 1.0,
                                    "timestamp": dt2.strftime("%Y-%m-%dT%H:%M:%SZ")})
         result = time_of_day.compute_time_of_day_patterns(90, metric="stress")

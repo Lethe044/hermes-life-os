@@ -56,6 +56,10 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Judge a subscription | "is my gym worth it?" | `get_subscription_value` |
 | Remember what went well | "log a win: I shipped the login page" | `log_win` |
 | See what drains you | "what gives me energy and what takes it?" | `get_energy_audit` |
+| Split costs with others | "Ali paid 60 for the taxi, split between him and me" | `log_group_expense` |
+| Settle up | "who owes whom on the Lisbon trip?" | `get_group_balances` |
+| Keep meeting notes | "notes from the budget sync; Ali: share the spreadsheet" | `log_meeting` |
+| Prepare to meet someone | "what do I need to bring up with Ali?" | `prepare_meeting` |
 | Look back on the year | "let's do my year review for 2026" | `start_year_review` |
 | Set intentions | "my intentions for next year: walk daily, read more" | `set_intentions` |
 | Rate the month | "walking went 4 out of 5 in November" | `check_in_intention` |
@@ -68,13 +72,13 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Undo a mistake | "put the rent task back" | `restore_deleted` |
 | Understand yourself | "what affects my sleep?" | `get_correlations` |
 
-All 365 tools are listed in the [tool reference](docs/TOOLS.md).
+All 375 tools are listed in the [tool reference](docs/TOOLS.md).
 
 ## Contents
 
 - **Start here:** [What it does](#what-it-does) · [Architecture](#architecture) · [Quick start](#quick-start) · [Chat mode](#chat-mode)
 - **Your data:** [Encryption](#encryption-at-rest-optional) · [Automatic backups](#automatic-backups) · [Restore](#restore) · [Health check](#health-check-doctor) · [Data export](#data-export)
-- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
+- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Together](#together-shared-expenses--meetings) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
 - **Insights:** [Pattern detection](#pattern-detection) · [Life review](#life-review---the-flagship-retrospective-report) · [Dashboard](#dashboard)
 - **Connect:** [Telegram](#telegram-bot) · [Discord](#discord-bot) · [Slack](#slack-bot) · [Local REST API](#local-rest-api) · [Plugins](#plugin-system-add-your-own-tools-no-fork-required)
 - **Project:** [Project structure](#project-structure) · [What's new](#whats-new) · [Running tests](#running-tests)
@@ -640,6 +644,24 @@ recently deleted list.
   when one is short or over.
 - **Estimate accuracy**: how long finished tasks really took (from focus sessions with the same
   task name) against their estimate. With three such tasks the workload forecast scales by it.
+
+## Together: Shared Expenses & Meetings
+
+```
+"start a group 'Lisbon trip' with Ali and Ayse"    "I paid 100 for dinner"
+"Ali paid 60 for the taxi, just him and me"        "who owes whom?"      "Ayse paid me back"
+"notes from the budget sync with Ali: ... Ali: share the spreadsheet; send the slides"
+"what do I need to bring up with Ali?"
+```
+
+- **Shared expenses**: balances are kept in cents and every split adds up exactly. The settle-up
+  plan pays the largest debt to the largest credit first, so a group of n people needs at most
+  n - 1 payments. Your own share goes to your spending log, so budgets see what you really spent.
+- **Meetings**: one call turns notes into work: your action items become tasks, the ones for
+  someone else become waiting items with them. A finished task shows as done in the meeting.
+- **Prepare**: the page `prepare_meeting` builds draws on meetings, waiting items, tasks, debts,
+  shared expense groups and your people notes, so nothing open slips through. It works for people
+  you have not saved too.
 
 ## Year in Review, Intentions & Playbook
 
@@ -2348,6 +2370,31 @@ Not medical or therapeutic advice - a reflection of your own patterns,
 phrased as a nudge, nothing more.
 
 ## What's New
+
+**v1.60.0 - Together**
+- New **shared expenses**: `add_expense_group` (flatmates, a holiday, a club; you are always in
+  it as "me"), `log_group_expense` (who paid, split equally among everyone or some, or by
+  whole-number shares; no cent is ever lost to rounding), `get_group_balances` (who owes whom and
+  a settle-up plan of at most one payment fewer than the people in the group),
+  `settle_group_debt` (records a payment, by default the one the plan suggests),
+  `delete_group_expense` and `delete_expense_group`. When you are in a split, your share is
+  logged as your own expense.
+- New **meetings**: `log_meeting` keeps notes from a meeting or a conversation. Action items
+  become your tasks (tagged `meeting`), or things you wait for when they start with a person from
+  the meeting (`Ali: send the budget`, `@Ali send the budget`). Saved people get the contact
+  logged. `get_meetings` lists them with how many action items are done; `delete_meeting` keeps
+  the tasks and waiting items.
+- New **`prepare_meeting`**: before you meet someone, everything open between you on one page:
+  open action items from earlier meetings, what you wait for from them, your tasks that mention
+  them, money (debts and shared expense groups), your notes, a birthday in the next 30 days and
+  the last meetings.
+- The weekly review counts the week's meetings and the life timeline has a `meetings` kind. Search,
+  trash, export, backups, profiles, the health check and repair hints cover the two new stores.
+- Python 3.12 deprecated `datetime.utcnow()`, and the test suite printed about 600 warnings
+  because of it. The code now uses `clock.utcnow()` (the same naive UTC value, read the
+  supported way) and the tests use the supported call too: the suite now runs with no
+  warnings, and a test keeps the old call from coming back.
+- 68 new tests - suite grew from 5512 to 5580.
 
 **v1.59.0 - Year in Review**
 - New **year review**: `start_year_review` gathers one calendar year from all your planner data

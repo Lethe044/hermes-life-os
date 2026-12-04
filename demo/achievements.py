@@ -15,6 +15,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Dict, List
 
+import clock
 from storage import load_habits, get_all_memory
 
 STREAK_MILESTONES = [7, 30, 100]
@@ -42,7 +43,7 @@ def consecutive_day_streak(dates: List[str]) -> int:
     if not dates:
         return 0
     date_set = set(dates)
-    today = datetime.utcnow().date()
+    today = clock.utcnow().date()
     anchor = today if today.strftime("%Y-%m-%d") in date_set else today - timedelta(days=1)
     if anchor.strftime("%Y-%m-%d") not in date_set:
         return 0

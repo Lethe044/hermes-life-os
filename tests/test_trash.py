@@ -34,6 +34,8 @@ CASES = [
     ("delete_year_review", [("save_year_review", {"year": 2025, "word": "Calm"})], {"year": "2025"}, "yearreviews", "Year review 2025"),
     ("delete_intention", [("set_intentions", {"intentions": ["Walk daily"]})], {"intention": "walk"}, "intentions", "Walk daily"),
     ("delete_principle", [("add_principle", {"text": "Sleep on big decisions"})], {"principle": "sleep"}, "principles", "Sleep on big decisions"),
+    ("delete_expense_group", [("add_expense_group", {"name": "Flat", "members": ["Ali"]})], {"group": "flat"}, "groups", "Flat"),
+    ("delete_meeting", [("log_meeting", {"title": "Kickoff"})], {"meeting": "kickoff"}, "meetings", "Kickoff"),
     ("delete_time_capsule", [("add_time_capsule", {"message": "hi", "open_on": "in 1 year", "title": "Future me"})], {"capsule": "future"}, "capsules", "Future me"),
 ]
 

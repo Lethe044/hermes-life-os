@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import importlib
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -27,7 +27,7 @@ def achievements(tmp_path, monkeypatch):
 
 
 def _date(days_ago: int) -> str:
-    return (datetime.utcnow() - timedelta(days=days_ago)).strftime("%Y-%m-%d")
+    return (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days_ago)).strftime("%Y-%m-%d")
 
 
 class TestConsecutiveDayStreak:

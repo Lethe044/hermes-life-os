@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import importlib
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -27,7 +27,7 @@ def habit_consistency(tmp_path, monkeypatch):
 
 
 def _write_checkin(storage, habit: str, completed: bool, days_ago: int = 1):
-    dt = datetime.utcnow() - timedelta(days=days_ago)
+    dt = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days_ago)
     storage.write_memory({
         "type": "habit_completion", "content": habit, "habit": habit,
         "completed": completed, "timestamp": dt.strftime("%Y-%m-%dT%H:%M:%SZ"),

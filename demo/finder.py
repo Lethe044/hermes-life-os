@@ -4,7 +4,7 @@ Hermes Life OS - Search Everything
 One search over all the planner data that is kept as lists of entries: tasks,
 notes, lists, people, subscriptions, savings goals, debts, countdowns, supplies,
 symptoms, recipes, the meal plan, trips (with their packing and itinerary),
-objectives, time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library items, inbox items, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, reminders, habits and goals. Every word of the query
+objectives, time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library items, inbox items, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, reminders, habits and goals. Every word of the query
 has to appear somewhere in an entry (any case); results are grouped by area, an
 entry whose main name matches comes first, and each line carries the id to use
 with the tool of that area. Logged entries (meals, sleep, spending and so on)
@@ -143,6 +143,13 @@ SOURCES: Dict[str, Tuple[str, Callable, Callable, Callable]] = {
                         lambda r: f"{_s(r.get('text'))} ({r.get('year')})"),
     "principles": _spec("load_principles", lambda r: _s(r.get("text")), lambda r: _tags(r),
                         lambda r: _s(r.get("text"))),
+    "groups": _spec("load_groups", lambda r: _s(r.get("name")),
+                    lambda r: [" ".join(m for m in r.get("members") or [] if isinstance(m, str))] + _names(r.get("expenses"), "note"),
+                    lambda r: f"{_s(r.get('name'))} (shared expenses)"),
+    "meetings": _spec("load_meetings", lambda r: _s(r.get("title")),
+                      lambda r: [_s(r.get("notes")), " ".join(p for p in r.get("people") or [] if isinstance(p, str))]
+                      + _names(r.get("actions"), "text"),
+                      lambda r: f"{_s(r.get('date'))} {_s(r.get('title'))}"),
     "recs": _spec("load_recs", lambda r: _s(r.get("message")), lambda r: [_s(r.get("note")), _s(r.get("metric"))],
                   lambda r: f"{_s(r.get('message'))} ({_s(r.get('status'))})"),
     "reminders": _spec("load_reminders", lambda r: _s(r.get("text")), lambda r: [],

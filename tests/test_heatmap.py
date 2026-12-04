@@ -78,8 +78,8 @@ class TestRenderSvg:
         assert "<rect" in svg
 
     def test_produces_valid_svg_with_data(self, heatmap):
-        from datetime import datetime, timedelta
-        recent_date = (datetime.utcnow() - timedelta(days=5)).strftime("%Y-%m-%d")
+        from datetime import datetime, timedelta, timezone
+        recent_date = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=5)).strftime("%Y-%m-%d")
         counts = {recent_date: 5}
         svg = heatmap.render_svg(counts, days=90)
         assert svg.startswith("<svg")

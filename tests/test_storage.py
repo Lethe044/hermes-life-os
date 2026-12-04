@@ -176,7 +176,7 @@ class TestDataStoreRegistry:
             "achievements", "templates", "budgets", "reminders",
             "body", "tasks", "subscriptions", "people", "lists", "savings", "symptoms", "notes",
             "income", "debts", "countdowns", "supplies",
-            "timeblocks", "okrs", "recipes", "mealplan", "trips", "chores", "expiries", "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills", "yearreviews", "intentions", "principles",
+            "timeblocks", "okrs", "recipes", "mealplan", "trips", "chores", "expiries", "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills", "yearreviews", "intentions", "principles", "groups", "meetings",
         }
 
     def test_every_file_constant_is_registered(self, storage):

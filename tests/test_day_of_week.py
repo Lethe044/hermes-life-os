@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import importlib
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -31,7 +31,7 @@ def _write_mood_on_weekday(storage, weekday_target: int, days_ago_start: int, va
     the given weekday (0=Monday), searching backward from days_ago_start
     up to 7 days to find a matching date."""
     for offset in range(days_ago_start, days_ago_start + 7):
-        dt = datetime.utcnow() - timedelta(days=offset)
+        dt = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=offset)
         if dt.weekday() == weekday_target:
             storage.write_memory({
                 "type": "mood", "content": "feeling", "score": value,
@@ -64,7 +64,7 @@ class TestComputeDayOfWeekPatterns:
     def test_stress_lower_is_better(self, day_of_week):
         import storage
         for offset in range(1, 15):
-            dt = datetime.utcnow() - timedelta(days=offset)
+            dt = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=offset)
             if dt.weekday() == 0:
                 storage.write_memory({"type": "stress", "content": "stressed", "score": 9.0,
                                        "timestamp": dt.strftime("%Y-%m-%dT%H:%M:%SZ")})

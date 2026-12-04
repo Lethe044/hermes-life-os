@@ -27,6 +27,7 @@ import urllib.request
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Tuple
 
+import clock
 from analytics import daily_averages, pearson_correlation
 from storage import get_recent_memory
 
@@ -144,7 +145,7 @@ def compute_weather_correlation(location: str, days: int = 30, min_abs_r: float 
     call fails - callers (e.g. tools.py) are expected to catch this and
     show a friendly message rather than crash."""
     place = geocode_location(location)
-    end = datetime.utcnow().date()
+    end = clock.utcnow().date()
     start = end - timedelta(days=days)
     weather_by_date = fetch_daily_weather(
         place["latitude"], place["longitude"],

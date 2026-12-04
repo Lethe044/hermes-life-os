@@ -31,7 +31,7 @@ else here is derived from it at call time.
 from __future__ import annotations
 
 import os
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 DAY_START_ENV = "LIFE_OS_DAY_START_HOUR"
@@ -42,6 +42,14 @@ def now() -> datetime:
     """The real wall clock: naive local time. The only place the system
     clock is read for day-level logic."""
     return datetime.now()
+
+
+def utcnow() -> datetime:
+    """The current UTC time as a naive datetime: the value datetime.utcnow()
+    gave, without the API Python deprecated in 3.12. Memory timestamps are
+    stored in UTC, so code comparing against them uses this. Like
+    datetime.utcnow() it always reads the real clock."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def day_start_problem() -> Optional[str]:
