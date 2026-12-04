@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import importlib
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -29,11 +29,11 @@ def insights_digest(tmp_path, monkeypatch):
 
 
 def _ts(days_ago: int) -> str:
-    return (datetime.utcnow() - timedelta(days=days_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _date(days_ago: int) -> str:
-    return (datetime.utcnow() - timedelta(days=days_ago)).strftime("%Y-%m-%d")
+    return (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days_ago)).strftime("%Y-%m-%d")
 
 
 class TestComputeInsightsDigest:

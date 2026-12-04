@@ -20,6 +20,7 @@ import math
 from datetime import datetime
 from typing import Any, Dict, List
 
+import clock
 from analytics import daily_averages, pearson_correlation
 from storage import get_recent_memory
 
@@ -102,7 +103,7 @@ def compute_moon_correlation(days: int = 90, min_abs_r: float = 0.3, min_days: i
         })
 
     correlations.sort(key=lambda c: -abs(c["r"]))
-    today_fraction = moon_phase_fraction(datetime.utcnow())
+    today_fraction = moon_phase_fraction(clock.utcnow())
     return {
         "days": days,
         "today_phase": moon_phase_name(today_fraction),

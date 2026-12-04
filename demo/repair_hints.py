@@ -375,6 +375,24 @@ def _principles(r):
         return ("no text or unusable tags", f"delete_principle(principle={r['id']!r}) and add it again with add_principle")
 
 
+def _groups(r):
+    import groups
+    if not groups.valid(r):
+        return ("no name, no member list with 'me' or unreadable expenses",
+                f"delete_expense_group(group={r['id']!r}) and create it again with add_expense_group")
+    bad = [e for e in r.get("expenses") or [] if isinstance(e, dict) and e not in groups.expenses(r)]
+    if bad:
+        return (f"{len(bad)} expense(s) that cannot be used",
+                f"delete_group_expense(group={r['id']!r}, expense={str(bad[0].get('id'))!r}) and log it again")
+
+
+def _meetings(r):
+    import meetings
+    if not meetings.valid(r):
+        return ("no title, an unusable people list or an unreadable date",
+                f"delete_meeting(meeting={r['id']!r}) and log it again with log_meeting")
+
+
 def _trash(r):
     import storage
     if r.get("store") not in storage.DATA_STORES or r.get("store") == "trash" or not isinstance(r.get("rows"), list):
@@ -401,6 +419,7 @@ CHECKS: List[Tuple[str, Check]] = [
     ("timebudgets", _timebudgets), ("wishes", _wishes), ("belongings", _belongings), ("capsules", _capsules),
     ("wins", _wins), ("energy", _energy), ("skills", _skills),
     ("yearreviews", _yearreviews), ("intentions", _intentions), ("principles", _principles),
+    ("groups", _groups), ("meetings", _meetings),
 ]
 
 

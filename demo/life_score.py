@@ -22,6 +22,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional
 
+import clock
 from analytics import daily_averages
 from storage import get_memory_by_date_range, get_recent_memory
 
@@ -91,7 +92,7 @@ def _score_from_averages(averages: Dict[str, float]) -> Optional[Dict]:
 
 def compute_life_score() -> Optional[Dict]:
     """Today's Life Score. Returns None if nothing has been logged today."""
-    today = datetime.utcnow().strftime("%Y-%m-%d")
+    today = clock.utcnow().strftime("%Y-%m-%d")
     return compute_life_score_for_date(today)
 
 

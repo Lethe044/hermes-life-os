@@ -103,6 +103,8 @@ SKILLS_FILE = HERMES_DIR / "skills.json"
 YEARREVIEWS_FILE = HERMES_DIR / "yearreviews.json"
 INTENTIONS_FILE = HERMES_DIR / "intentions.json"
 PRINCIPLES_FILE = HERMES_DIR / "principles.json"
+GROUPS_FILE = HERMES_DIR / "groups.json"
+MEETINGS_FILE = HERMES_DIR / "meetings.json"
 
 
 def _profile_dir(profile: Optional[str]) -> Path:
@@ -137,7 +139,7 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     global PRIORITIES_FILE, WHEEL_FILE, LIBRARY_FILE, INBOX_FILE, REVIEWS_FILE, CARDS_FILE, NETWORTH_FILE, PROJECTS_FILE, WAITING_FILE
     global EXPERIMENTS_FILE, TRIPWIRES_FILE, TIMEBUDGETS_FILE
     global WISHES_FILE, BELONGINGS_FILE, CAPSULES_FILE, WINS_FILE, ENERGY_FILE, SKILLS_FILE
-    global YEARREVIEWS_FILE, INTENTIONS_FILE, PRINCIPLES_FILE
+    global YEARREVIEWS_FILE, INTENTIONS_FILE, PRINCIPLES_FILE, GROUPS_FILE, MEETINGS_FILE
 
     ACTIVE_PROFILE = profile or "default"
     HERMES_DIR = _profile_dir(ACTIVE_PROFILE)
@@ -205,6 +207,8 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     YEARREVIEWS_FILE = HERMES_DIR / "yearreviews.json"
     INTENTIONS_FILE = HERMES_DIR / "intentions.json"
     PRINCIPLES_FILE = HERMES_DIR / "principles.json"
+    GROUPS_FILE = HERMES_DIR / "groups.json"
+    MEETINGS_FILE = HERMES_DIR / "meetings.json"
 
     HERMES_DIR.mkdir(parents=True, exist_ok=True)
     return HERMES_DIR
@@ -428,6 +432,10 @@ def load_intentions() -> List:  return _load(INTENTIONS_FILE, [])
 def save_intentions(x):  _save(INTENTIONS_FILE, x)
 def load_principles() -> List:  return _load(PRINCIPLES_FILE, [])
 def save_principles(x):  _save(PRINCIPLES_FILE, x)
+def load_groups() -> List:  return _load(GROUPS_FILE, [])
+def save_groups(x):  _save(GROUPS_FILE, x)
+def load_meetings() -> List:  return _load(MEETINGS_FILE, [])
+def save_meetings(x):  _save(MEETINGS_FILE, x)
 
 
 # ---------------------------------------------------------------------------
@@ -511,6 +519,8 @@ DATA_STORES: Dict[str, tuple] = {
     "yearreviews":   ("YEARREVIEWS_FILE",     "load_yearreviews", "save_yearreviews", list),
     "intentions":    ("INTENTIONS_FILE",      "load_intentions", "save_intentions", list),
     "principles":    ("PRINCIPLES_FILE",      "load_principles", "save_principles", list),
+    "groups":        ("GROUPS_FILE",          "load_groups", "save_groups", list),
+    "meetings":      ("MEETINGS_FILE",        "load_meetings", "save_meetings", list),
 }
 
 
@@ -657,7 +667,8 @@ def search_memory(query: str, limit: int = 10) -> List[Dict]:
 def get_recent_memory(days: int = 7) -> List[Dict]:
     if not MEMORY_FILE.exists():
         return []
-    cutoff = datetime.utcnow() - timedelta(days=days)
+    import clock   # lazy: storage is imported first and must not depend on import order
+    cutoff = clock.utcnow() - timedelta(days=days)
     f = _fernet()
     results = []
     with open(MEMORY_FILE, encoding="utf-8") as fh:
@@ -685,7 +696,8 @@ def get_memory_window(days_ago_start: int, days_ago_end: int = 0) -> List[Dict]:
     """
     if not MEMORY_FILE.exists():
         return []
-    now = datetime.utcnow()
+    import clock   # lazy: storage is imported first and must not depend on import order
+    now = clock.utcnow()
     older_cutoff = now - timedelta(days=days_ago_start)
     newer_cutoff = now - timedelta(days=days_ago_end)
     f = _fernet()

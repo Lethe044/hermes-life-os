@@ -87,7 +87,7 @@ class TestGenerateNudges:
 class TestBudgetNudges:
     def _spend(self, storage, category, amount):
         from datetime import datetime
-        storage.save_spending([{"date": datetime.utcnow().strftime("%Y-%m-%d"),
+        storage.save_spending([{"date": datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d"),
                                 "category": category, "amount": amount}])
 
     def test_over_budget_nudge(self, nudges):
@@ -115,7 +115,7 @@ class TestBudgetNudges:
     def test_budget_nudges_capped(self, nudges):
         import storage
         from datetime import datetime
-        today = datetime.utcnow().strftime("%Y-%m-%d")
+        today = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d")
         cats = ["a", "b", "c", "d"]
         storage.save_budgets([{"category": c, "limit": 10} for c in cats])
         storage.save_spending([{"date": today, "category": c, "amount": 50} for c in cats])
@@ -126,7 +126,7 @@ class TestBudgetNudges:
 class TestBudgetNudgeThresholds:
     def _spend(self, storage, category, amount):
         from datetime import datetime
-        storage.save_spending([{"date": datetime.utcnow().strftime("%Y-%m-%d"),
+        storage.save_spending([{"date": datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d"),
                                 "category": category, "amount": amount}])
 
     def test_custom_threshold_triggers_a_nudge_the_default_would_not(self, nudges):

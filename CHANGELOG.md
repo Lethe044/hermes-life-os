@@ -2,6 +2,31 @@
 
 All notable changes to Hermes Life OS, newest first. The latest releases are also summarised in the [README](README.md#whats-new).
 
+**v1.60.0 - Together**
+- New **shared expenses**: `add_expense_group` (flatmates, a holiday, a club; you are always in
+  it as "me"), `log_group_expense` (who paid, split equally among everyone or some, or by
+  whole-number shares; no cent is ever lost to rounding), `get_group_balances` (who owes whom and
+  a settle-up plan of at most one payment fewer than the people in the group),
+  `settle_group_debt` (records a payment, by default the one the plan suggests),
+  `delete_group_expense` and `delete_expense_group`. When you are in a split, your share is
+  logged as your own expense.
+- New **meetings**: `log_meeting` keeps notes from a meeting or a conversation. Action items
+  become your tasks (tagged `meeting`), or things you wait for when they start with a person from
+  the meeting (`Ali: send the budget`, `@Ali send the budget`). Saved people get the contact
+  logged. `get_meetings` lists them with how many action items are done; `delete_meeting` keeps
+  the tasks and waiting items.
+- New **`prepare_meeting`**: before you meet someone, everything open between you on one page:
+  open action items from earlier meetings, what you wait for from them, your tasks that mention
+  them, money (debts and shared expense groups), your notes, a birthday in the next 30 days and
+  the last meetings.
+- The weekly review counts the week's meetings and the life timeline has a `meetings` kind. Search,
+  trash, export, backups, profiles, the health check and repair hints cover the two new stores.
+- Python 3.12 deprecated `datetime.utcnow()`, and the test suite printed about 600 warnings
+  because of it. The code now uses `clock.utcnow()` (the same naive UTC value, read the
+  supported way) and the tests use the supported call too: the suite now runs with no
+  warnings, and a test keeps the old call from coming back.
+- 68 new tests - suite grew from 5512 to 5580.
+
 **v1.59.0 - Year in Review**
 - New **year review**: `start_year_review` gathers one calendar year from all your planner data
   (tasks and priorities done, projects finished, books and shows finished, trips, wins, practice

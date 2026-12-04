@@ -142,9 +142,9 @@ class TestRenderHtml:
 
     def test_raises_import_error_not_sys_exit_without_matplotlib(self, life_review, monkeypatch):
         import storage
-        from datetime import datetime, timedelta
+        from datetime import datetime, timedelta, timezone
         for i, score in enumerate((5, 6, 7, 8)):
-            ts = (datetime.utcnow() - timedelta(days=i)).strftime("%Y-%m-%dT10:00:00Z")
+            ts = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=i)).strftime("%Y-%m-%dT10:00:00Z")
             storage.write_memory({"type": "mood", "content": "day", "score": score, "timestamp": ts})
         data = life_review.build_life_review_data(90)
 

@@ -9,7 +9,7 @@ repair_hints.py, chores.py, expiries.py, routines.py, gifts.py, decisions.py, we
 trash.py, recledger.py, priorities.py, planday.py, wheel.py, library.py, calendar_export.py, inbox.py, weekly_review.py, flashcards.py, networth.py, projects.py, waiting.py, experiments.py, tripwires.py, workload.py, timeline.py, estimates.py, timebudgets.py, quickadd.py, batching.py,
 wishes.py, belongings.py, capsules.py, subvalue.py, staletasks.py,
 wins.py, energyaudit.py, nexttask.py, skills.py,
-yearreview.py, intentions.py, playbook.py and (the pin tools) backup.py, plus the tool name -> module map
+yearreview.py, intentions.py, playbook.py, groups.py, meetings.py and (the pin tools) backup.py, plus the tool name -> module map
 tools.py uses to dispatch them. Kept apart from those modules so that
 importing tools.py never imports (and never binds to) the storage layer of
 modules that only matter when one of their tools is actually called.
@@ -590,7 +590,7 @@ BACKUP_PIN_SCHEMAS = [
 SEARCH_SCHEMAS = [
     _tool("search_everything", "Search all your planner data at once (tasks, notes, lists, people, subscriptions, "
                                "savings, debts, countdowns, supplies, symptoms, recipes, meal plan, trips, objectives, "
-                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, reminders, habits, goals) for some words. Results are grouped by area "
+                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, reminders, habits, goals) for some words. Results are grouped by area "
                                "with ids you can use in the matching tools. For things you logged, use search_logs.",
           {"query": {"type": "string"},
            "areas": {"type": "array", "items": {"type": "string"}, "description": "Only these areas, e.g. notes, tasks."},
@@ -847,10 +847,10 @@ WORKLOAD_SCHEMAS = [
 TIMELINE_SCHEMAS = [
     _tool("get_life_timeline", "A chronological timeline of what happened: finished tasks and priorities, completed time "
                                "blocks, library items, trips, reviews, wheel check-ins, decisions, things received, "
-                               "experiments, daily health logs and skill practice.",
+                               "experiments, daily health logs, skill practice and meetings.",
           {"days": {"type": "integer", "description": "How many days back, 1 to 90, default 7."},
            "kinds": {"type": "string", "description": "Comma separated filter: tasks, priorities, blocks, library, trips, "
-                                                      "reviews, wheel, decisions, waiting, experiments, health, focus, practice."}}, []),
+                                                      "reviews, wheel, decisions, waiting, experiments, health, focus, practice, meetings."}}, []),
 ]
 
 ESTIMATE_SCHEMAS = [
@@ -1056,6 +1056,51 @@ PLAYBOOK_SCHEMAS = [
           {"principle": {"type": "string", "description": "Its words or id."}}, ["principle"]),
 ]
 
+_GROUP_REF = {"type": "string", "description": "The group's name (or part of it) or id; optional when you have one group."}
+
+GROUP_SCHEMAS = [
+    _tool("add_expense_group", "Start a shared expense group (flatmates, a holiday, a club). You are always in it as 'me'.",
+          {"name": {"type": "string"}, "members": {"type": "array", "items": {"type": "string"},
+                                                   "description": "The other people's names."}}, ["name", "members"]),
+    _tool("log_group_expense", "Log what someone in a group paid and how it is split (equally among all by default, or by "
+                               "whole-number shares). Your share is also logged as your own expense.",
+          {"group": _GROUP_REF, "amount": {"type": "number"},
+           "paid_by": {"type": "string", "description": "A member, default me."},
+           "split_among": {"type": "array", "items": {"type": "string"}, "description": "Default everyone."},
+           "shares": {"type": "object", "description": "Weights per member, for example {'Ali': 2, 'me': 1}."},
+           "note": {"type": "string"}, "date": {"type": "string", "description": "YYYY-MM-DD, default today."},
+           "category": {"type": "string", "description": "Category for your share, default shared."},
+           "log_expense": {"type": "boolean", "description": "Default true: log your share as an expense."}},
+          ["amount"]),
+    _tool("get_group_balances", "Who owes whom in a shared expense group and a short list of payments that settles it; without "
+                                "a group, where you stand in each.", {"group": _GROUP_REF}, []),
+    _tool("settle_group_debt", "Record a payment between two members (by default the amount the settle-up plan suggests).",
+          {"group": _GROUP_REF, "from": {"type": "string", "description": "Who paid, for example me."},
+           "to": {"type": "string", "description": "Who received it; optional when the plan names one person."},
+           "amount": {"type": "number"}, "date": {"type": "string"}}, ["from"]),
+    _tool("delete_group_expense", "Remove an expense logged by mistake (the latest unless an expense id is given).",
+          {"group": _GROUP_REF, "expense": {"type": "string"}}, []),
+    _tool("delete_expense_group", "Delete a shared expense group with its expenses.", {"group": _GROUP_REF}, ["group"]),
+]
+
+MEETING_SCHEMAS = [
+    _tool("log_meeting", "Save notes from a meeting or conversation. Action items become your tasks, or things you wait "
+                         "for when they start with a person from the meeting ('Ali: send the budget'). Logs contact "
+                         "with saved people.",
+          {"title": {"type": "string"}, "people": {"type": "array", "items": {"type": "string"}},
+           "notes": {"type": "string"}, "actions": {"type": "array", "items": {"type": "string"}},
+           "date": {"type": "string", "description": "YYYY-MM-DD, default today."}}, ["title"]),
+    _tool("get_meetings", "Meetings of the last days, optionally with one person or about some words, with how many of "
+                          "their action items are done.",
+          {"person": {"type": "string"}, "query": {"type": "string"},
+           "days": {"type": "integer", "description": "1 to 3650, default 90."}}, []),
+    _tool("prepare_meeting", "Everything open with a person before you meet: open action items, what you wait for from "
+                             "them, tasks that mention them, money between you, notes, birthday and recent meetings.",
+          {"person": {"type": "string"}}, ["person"]),
+    _tool("delete_meeting", "Delete a meeting's notes (its tasks and waiting items stay).",
+          {"meeting": {"type": "string", "description": "Its title words or id."}}, ["meeting"]),
+]
+
 PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_SCHEMAS + AGENDA_SCHEMAS
                    + LIST_SCHEMAS + SAVINGS_SCHEMAS + SYMPTOM_SCHEMAS + NOTE_SCHEMAS
                    + INCOME_SCHEMAS + DEBT_SCHEMAS + COUNTDOWN_SCHEMAS + SUPPLY_SCHEMAS
@@ -1071,7 +1116,7 @@ PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_S
                    + BATCH_SCHEMAS + WISH_SCHEMAS + BELONGING_SCHEMAS + CAPSULE_SCHEMAS
                    + SUBVALUE_SCHEMAS + STALE_TASK_SCHEMAS + WIN_SCHEMAS + ENERGY_SCHEMAS
                    + NEXT_TASK_SCHEMAS + SKILL_SCHEMAS + YEAR_REVIEW_SCHEMAS + INTENTION_SCHEMAS
-                   + PLAYBOOK_SCHEMAS)
+                   + PLAYBOOK_SCHEMAS + GROUP_SCHEMAS + MEETING_SCHEMAS)
 
 TOOL_MODULES: Dict[str, str] = {}
 for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBSCRIPTION_SCHEMAS, "subscriptions"),
@@ -1096,6 +1141,7 @@ for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBS
                           (SUBVALUE_SCHEMAS, "subvalue"), (STALE_TASK_SCHEMAS, "staletasks"),
                           (WIN_SCHEMAS, "wins"), (ENERGY_SCHEMAS, "energyaudit"), (NEXT_TASK_SCHEMAS, "nexttask"),
                           (SKILL_SCHEMAS, "skills"), (YEAR_REVIEW_SCHEMAS, "yearreview"),
-                          (INTENTION_SCHEMAS, "intentions"), (PLAYBOOK_SCHEMAS, "playbook")):
+                          (INTENTION_SCHEMAS, "intentions"), (PLAYBOOK_SCHEMAS, "playbook"),
+                          (GROUP_SCHEMAS, "groups"), (MEETING_SCHEMAS, "meetings")):
     for _s in _schemas:
         TOOL_MODULES[_s["function"]["name"]] = _module

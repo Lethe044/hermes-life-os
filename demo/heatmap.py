@@ -22,6 +22,7 @@ from typing import Dict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import clock
 import storage
 from achievements import consecutive_day_streak
 
@@ -75,7 +76,7 @@ def render_svg(counts: Dict[str, int], days: int = 365) -> str:
     """Renders a GitHub-style calendar heatmap as standalone SVG - one
     column per week, one row per weekday (Sunday at the top, matching
     GitHub's own layout), most recent day at the bottom-right."""
-    end = datetime.utcnow().date()
+    end = clock.utcnow().date()
     start = end - timedelta(days=days - 1)
     # Align the start back to the most recent Sunday on/before it, so
     # weeks line up into full 7-day columns the way GitHub's graph does.

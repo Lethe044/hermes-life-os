@@ -511,9 +511,18 @@ def check_planner_data() -> List[Dict[str, Any]]:
          "intention(s) have no text, no usable year or check-ins that are not a mapping.")
     warn("principles", sum(1 for p in rows("principles") if not playbook.valid(p)),
          "principle(s) have no text or tags that are not a list of words.")
+    import groups
+    import meetings
+    warn("groups", sum(1 for g in rows("groups") if not groups.valid(g)),
+         "shared expense group(s) have no name, no member list with 'me' or expenses that are not a list.")
+    bad_lines = sum(len([e for e in g.get("expenses") or [] if isinstance(e, dict)]) - len(groups.expenses(g))
+                    for g in rows("groups") if groups.valid(g))
+    warn("groups", bad_lines, "shared expense(s) are ignored: an unknown payer or member, or shares that do not add up.")
+    warn("meetings", sum(1 for m in rows("meetings") if not meetings.valid(m)),
+         "meeting(s) have no title, a people list that is not a list of names or a date that cannot be read.")
     for name in ("tasks", "subscriptions", "people", "lists", "savings", "symptoms", "notes", "income", "debts",
                  "countdowns", "supplies", "timeblocks", "okrs", "recipes", "mealplan", "trips", "chores", "expiries",
-                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills", "yearreviews", "intentions", "principles"):
+                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills", "yearreviews", "intentions", "principles", "groups", "meetings"):
         ids = [r["id"] for r in rows(name) if isinstance(r.get("id"), str) and r["id"]]
         dupes = len({i for i in ids if ids.count(i) > 1})
         warn(name, dupes, "id(s) are shared by more than one entry, so editing or deleting by id only reaches "

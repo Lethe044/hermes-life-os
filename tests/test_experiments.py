@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 def daily(values):
@@ -130,7 +130,7 @@ def test_ideas_use_the_real_journal(planner):
     import experiments, storage
     from datetime import datetime, timedelta
     for k in range(10):
-        ts = (datetime.utcnow() - timedelta(days=k + 1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        ts = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=k + 1)).strftime("%Y-%m-%dT%H:%M:%SZ")
         storage.write_memory({"type": "hydration", "amount_ml": 500 + 200 * k, "content": "w", "timestamp": ts})
         storage.write_memory({"type": "mood", "score": 3 + k % 7 if False else 3 + k * 0.5, "content": "m", "timestamp": ts})
     assert isinstance(experiments.ideas(), list)

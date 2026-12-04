@@ -21,7 +21,7 @@ DEFAULT_DAYS = 7
 MAX_DAYS = 90
 MAX_LINES = 120
 KINDS = ("tasks", "priorities", "blocks", "library", "trips", "reviews", "wheel", "decisions", "waiting",
-         "experiments", "health", "focus", "practice")
+         "experiments", "health", "focus", "practice", "meetings")
 
 Event = Tuple[str, str, str]  # (date, kind, text)
 
@@ -153,10 +153,15 @@ def _practice(first: str, last: str) -> List[Event]:
     return skills.timeline_events(first, last)
 
 
+def _meetings(first: str, last: str) -> List[Event]:
+    import meetings
+    return meetings.timeline_events(first, last)
+
+
 SOURCES: Dict[str, Callable[[str, str], List[Event]]] = {
     "tasks": _tasks, "priorities": _priorities, "blocks": _blocks, "library": _library, "trips": _trips,
     "reviews": _reviews, "wheel": _wheel, "decisions": _decisions, "waiting": _waiting,
-    "experiments": _experiments, "health": _health, "focus": _focus, "practice": _practice,
+    "experiments": _experiments, "health": _health, "focus": _focus, "practice": _practice, "meetings": _meetings,
 }
 
 
