@@ -105,6 +105,8 @@ INTENTIONS_FILE = HERMES_DIR / "intentions.json"
 PRINCIPLES_FILE = HERMES_DIR / "principles.json"
 GROUPS_FILE = HERMES_DIR / "groups.json"
 MEETINGS_FILE = HERMES_DIR / "meetings.json"
+SHUTDOWNS_FILE = HERMES_DIR / "shutdowns.json"
+LIFELIST_FILE = HERMES_DIR / "lifelist.json"
 
 
 def _profile_dir(profile: Optional[str]) -> Path:
@@ -140,6 +142,7 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     global EXPERIMENTS_FILE, TRIPWIRES_FILE, TIMEBUDGETS_FILE
     global WISHES_FILE, BELONGINGS_FILE, CAPSULES_FILE, WINS_FILE, ENERGY_FILE, SKILLS_FILE
     global YEARREVIEWS_FILE, INTENTIONS_FILE, PRINCIPLES_FILE, GROUPS_FILE, MEETINGS_FILE
+    global SHUTDOWNS_FILE, LIFELIST_FILE
 
     ACTIVE_PROFILE = profile or "default"
     HERMES_DIR = _profile_dir(ACTIVE_PROFILE)
@@ -209,6 +212,8 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     PRINCIPLES_FILE = HERMES_DIR / "principles.json"
     GROUPS_FILE = HERMES_DIR / "groups.json"
     MEETINGS_FILE = HERMES_DIR / "meetings.json"
+    SHUTDOWNS_FILE = HERMES_DIR / "shutdowns.json"
+    LIFELIST_FILE = HERMES_DIR / "lifelist.json"
 
     HERMES_DIR.mkdir(parents=True, exist_ok=True)
     return HERMES_DIR
@@ -436,6 +441,10 @@ def load_groups() -> List:  return _load(GROUPS_FILE, [])
 def save_groups(x):  _save(GROUPS_FILE, x)
 def load_meetings() -> List:  return _load(MEETINGS_FILE, [])
 def save_meetings(x):  _save(MEETINGS_FILE, x)
+def load_shutdowns() -> List:  return _load(SHUTDOWNS_FILE, [])
+def save_shutdowns(x):  _save(SHUTDOWNS_FILE, x)
+def load_lifelist() -> List:  return _load(LIFELIST_FILE, [])
+def save_lifelist(x):  _save(LIFELIST_FILE, x)
 
 
 # ---------------------------------------------------------------------------
@@ -521,6 +530,8 @@ DATA_STORES: Dict[str, tuple] = {
     "principles":    ("PRINCIPLES_FILE",      "load_principles", "save_principles", list),
     "groups":        ("GROUPS_FILE",          "load_groups", "save_groups", list),
     "meetings":      ("MEETINGS_FILE",        "load_meetings", "save_meetings", list),
+    "shutdowns":     ("SHUTDOWNS_FILE",       "load_shutdowns", "save_shutdowns", list),
+    "lifelist":      ("LIFELIST_FILE",        "load_lifelist", "save_lifelist", list),
 }
 
 

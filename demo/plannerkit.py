@@ -99,4 +99,16 @@ def when_text(days: int) -> str:
 
 
 def plural(n: int, word: str) -> str:
-    return f"{n} {word}{'' if n == 1 else 's'}"
+    """"1 task", "2 tasks"; also "2 priorities" and "2 batches" (the last word
+    is made plural, so "2 expiry dates" stays right)."""
+    if n == 1:
+        return f"{n} {word}"
+    head, _, last = word.rpartition(" ")
+    low = last.lower()
+    if len(low) > 1 and low.endswith("y") and low[-2] not in "aeiou":
+        last = last[:-1] + "ies"
+    elif low.endswith(("s", "x", "z", "ch", "sh")):
+        last += "es"
+    else:
+        last += "s"
+    return f"{n} {head + ' ' if head else ''}{last}"

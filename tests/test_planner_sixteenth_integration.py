@@ -124,3 +124,11 @@ def test_clock_utcnow_is_naive_utc():
     value = clock.utcnow()
     assert value.tzinfo is None
     assert abs((datetime.now(timezone.utc).replace(tzinfo=None) - value).total_seconds()) < 5
+
+
+@pytest.mark.parametrize("n,word,out", [(1, "priority", "1 priority"), (2, "priority", "2 priorities"), (3, "day", "3 days"),
+                                        (2, "batch", "2 batches"), (2, "expiry date", "2 expiry dates"),
+                                        (0, "task", "0 tasks"), (2, "box", "2 boxes"), (2, "check-in", "2 check-ins")])
+def test_plural_handles_irregular_endings(n, word, out):
+    import plannerkit
+    assert plannerkit.plural(n, word) == out

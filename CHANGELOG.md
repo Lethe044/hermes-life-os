@@ -2,6 +2,26 @@
 
 All notable changes to Hermes Life OS, newest first. The latest releases are also summarised in the [README](README.md#whats-new).
 
+**v1.61.0 - Days and Dreams**
+- New **close the day**, the evening side of `plan_my_day`: `start_shutdown` shows what today
+  brought (tasks, priorities and time blocks done, focus and practice time, wins, money spent),
+  what is still open and what tomorrow holds. `close_day` moves today's unfinished priorities and
+  the open tasks due today to tomorrow (older overdue ones with `include_overdue=true`; repeating
+  tasks stay), sets up to three priorities for tomorrow and logs a win and a note.
+  `get_shutdowns` shows the streak of closed days and the tasks that keep being moved to
+  tomorrow, with what to do about them. From 19:00 a nudge reminds you when the day is still open.
+- New **life list**: `add_to_life_list` keeps the things you want to do in your life, with a
+  category and a year you would like them by. `complete_life_list_item` ticks one off with its
+  story and writes it to the wins journal; `get_life_list`, `update_life_list_item` and
+  `delete_life_list_item`. `suggest_life_list_item` picks one to work toward now and lists first
+  steps (a task, a trip, a savings goal, a skill). Ticked items show in the year review and in
+  the life timeline (`lifelist` kind).
+- Search, trash, export, backups, profiles, the health check and repair hints cover the two new
+  stores.
+- Fix: counts with words ending in a consonant and "y" read "2 prioritys"; they now read
+  "2 priorities" (and "2 batches", "2 boxes") everywhere.
+- 57 new tests - suite grew from 5580 to 5637.
+
 **v1.60.0 - Together**
 - New **shared expenses**: `add_expense_group` (flatmates, a holiday, a club; you are always in
   it as "me"), `log_group_expense` (who paid, split equally among everyone or some, or by

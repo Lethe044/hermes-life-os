@@ -146,6 +146,11 @@ def facts(year: int) -> Dict[str, Any]:
     f["capsules_written"] = sum(1 for r in caps if _in(r.get("created"), year))
     f["capsules_next_year"] = sum(1 for r in caps if _in(r.get("open_on"), year + 1))
     try:
+        import lifelist
+        f["life_list"] = lifelist.done_in(year)
+    except Exception:  # noqa: BLE001
+        f["life_list"] = []
+    try:
         import intentions
         f["intentions"] = intentions.summary(year)
     except Exception:  # noqa: BLE001
@@ -161,6 +166,8 @@ def format_facts(f: Dict[str, Any]) -> str:
         busy = f", busiest {clock.parse_day(f['busiest_month'][0] + '-01').strftime('%B')}" if f["busiest_month"] else ""
         prio = f", {f['priorities_done']} top priorit{'y' if f['priorities_done'] == 1 else 'ies'}" if f["priorities_done"] else ""
         add(f"- {kit.plural(f['tasks_done'], 'task')} done{prio}{busy}")
+    if f.get("life_list"):
+        add(f"- Life list ticked off: {'; '.join(f['life_list'][:6])}")
     if f["projects_done"]:
         add(f"- Projects finished: {', '.join(f['projects_done'][:8])}")
     if f["library_by_kind"]:

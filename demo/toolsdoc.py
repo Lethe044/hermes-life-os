@@ -31,6 +31,7 @@ HEADING = {"tasks": "Tasks", "body": "Body metrics", "subscriptions": "Subscript
            "wins": "Wins journal", "energyaudit": "Energy audit", "nexttask": "What to do now", "skills": "Skills and practice",
            "yearreview": "Year in review", "intentions": "Intentions for the year", "playbook": "Personal playbook",
            "groups": "Shared expenses", "meetings": "Meetings",
+           "shutdown": "Close the day", "lifelist": "Life list",
            "workload": "Workload forecast", "timeline": "Life timeline"}
 
 
