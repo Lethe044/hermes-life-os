@@ -355,6 +355,26 @@ def _skills(r):
                 f"update_skill(skill={r['id']!r}, fields={{'target_hours': 100, 'weekly_minutes': 0}})")
 
 
+def _yearreviews(r):
+    import yearreview
+    if not yearreview.valid(r):
+        return ("no usable year, a rating outside 1-5 or unreadable text",
+                f"delete_year_review(year={str(r.get('year', r['id']))!r}) and save it again with save_year_review")
+
+
+def _intentions(r):
+    import intentions
+    if not intentions.valid(r):
+        return ("no text, no usable year or unreadable check-ins",
+                f"delete_intention(intention={r['id']!r}) and set it again with set_intentions")
+
+
+def _principles(r):
+    import playbook
+    if not playbook.valid(r):
+        return ("no text or unusable tags", f"delete_principle(principle={r['id']!r}) and add it again with add_principle")
+
+
 def _trash(r):
     import storage
     if r.get("store") not in storage.DATA_STORES or r.get("store") == "trash" or not isinstance(r.get("rows"), list):
@@ -380,6 +400,7 @@ CHECKS: List[Tuple[str, Check]] = [
     ("experiments", _experiments), ("tripwires", _tripwires),
     ("timebudgets", _timebudgets), ("wishes", _wishes), ("belongings", _belongings), ("capsules", _capsules),
     ("wins", _wins), ("energy", _energy), ("skills", _skills),
+    ("yearreviews", _yearreviews), ("intentions", _intentions), ("principles", _principles),
 ]
 
 

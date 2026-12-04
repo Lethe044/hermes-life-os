@@ -100,6 +100,9 @@ CAPSULES_FILE = HERMES_DIR / "capsules.json"
 WINS_FILE = HERMES_DIR / "wins.json"
 ENERGY_FILE = HERMES_DIR / "energy.json"
 SKILLS_FILE = HERMES_DIR / "skills.json"
+YEARREVIEWS_FILE = HERMES_DIR / "yearreviews.json"
+INTENTIONS_FILE = HERMES_DIR / "intentions.json"
+PRINCIPLES_FILE = HERMES_DIR / "principles.json"
 
 
 def _profile_dir(profile: Optional[str]) -> Path:
@@ -134,6 +137,7 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     global PRIORITIES_FILE, WHEEL_FILE, LIBRARY_FILE, INBOX_FILE, REVIEWS_FILE, CARDS_FILE, NETWORTH_FILE, PROJECTS_FILE, WAITING_FILE
     global EXPERIMENTS_FILE, TRIPWIRES_FILE, TIMEBUDGETS_FILE
     global WISHES_FILE, BELONGINGS_FILE, CAPSULES_FILE, WINS_FILE, ENERGY_FILE, SKILLS_FILE
+    global YEARREVIEWS_FILE, INTENTIONS_FILE, PRINCIPLES_FILE
 
     ACTIVE_PROFILE = profile or "default"
     HERMES_DIR = _profile_dir(ACTIVE_PROFILE)
@@ -198,6 +202,9 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     WINS_FILE = HERMES_DIR / "wins.json"
     ENERGY_FILE = HERMES_DIR / "energy.json"
     SKILLS_FILE = HERMES_DIR / "skills.json"
+    YEARREVIEWS_FILE = HERMES_DIR / "yearreviews.json"
+    INTENTIONS_FILE = HERMES_DIR / "intentions.json"
+    PRINCIPLES_FILE = HERMES_DIR / "principles.json"
 
     HERMES_DIR.mkdir(parents=True, exist_ok=True)
     return HERMES_DIR
@@ -415,6 +422,12 @@ def load_energy() -> List:       return _load(ENERGY_FILE, [])
 def save_energy(x):            _save(ENERGY_FILE, x)
 def load_skills() -> List:       return _load(SKILLS_FILE, [])
 def save_skills(x):            _save(SKILLS_FILE, x)
+def load_yearreviews() -> List:  return _load(YEARREVIEWS_FILE, [])
+def save_yearreviews(x):  _save(YEARREVIEWS_FILE, x)
+def load_intentions() -> List:  return _load(INTENTIONS_FILE, [])
+def save_intentions(x):  _save(INTENTIONS_FILE, x)
+def load_principles() -> List:  return _load(PRINCIPLES_FILE, [])
+def save_principles(x):  _save(PRINCIPLES_FILE, x)
 
 
 # ---------------------------------------------------------------------------
@@ -495,6 +508,9 @@ DATA_STORES: Dict[str, tuple] = {
     "wins":          ("WINS_FILE",            "load_wins",         "save_wins",         list),
     "energy":        ("ENERGY_FILE",          "load_energy",       "save_energy",       list),
     "skills":        ("SKILLS_FILE",          "load_skills",       "save_skills",       list),
+    "yearreviews":   ("YEARREVIEWS_FILE",     "load_yearreviews", "save_yearreviews", list),
+    "intentions":    ("INTENTIONS_FILE",      "load_intentions", "save_intentions", list),
+    "principles":    ("PRINCIPLES_FILE",      "load_principles", "save_principles", list),
 }
 
 

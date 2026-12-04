@@ -104,6 +104,17 @@ def format_show(fn: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _emit(text: str) -> None:
+    """Print, but stop quietly when the reader went away (for example `| head`)."""
+    try:
+        print(text)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # point stdout at devnull so the interpreter's own flush at exit does not fail again
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="hermes-life-os-tool",
                                      description="Run Hermes Life OS tools from the shell, no language model needed.")
@@ -131,7 +142,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     storage.set_active_profile(args.profile or os.environ.get("LIFE_OS_PROFILE"))
     catalog = _catalog()
     if args.cmd == "list":
-        print(format_listing(catalog, args.match))
+        _emit(format_listing(catalog, args.match))
         return 0
     if args.name not in catalog:
         close = [n for n in sorted(catalog) if args.name.lower() in n.lower()][:5]
@@ -139,7 +150,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Unknown tool '{args.name}'.{hint}", file=sys.stderr)
         return 1
     if args.cmd == "show":
-        print(format_show(catalog[args.name]))
+        _emit(format_show(catalog[args.name]))
         return 0
     try:
         inp: Dict[str, Any] = read_json(args.json_input) if args.json_input is not None else {}
@@ -148,7 +159,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Error: {e}", file=sys.stderr)
         return 1
     import tools
-    print(tools.dispatch_tool(args.name, inp))
+    _emit(tools.dispatch_tool(args.name, inp))
     return 0
 
 

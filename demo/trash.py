@@ -13,7 +13,7 @@ id) is filed in trash.json as one entry per call and store. Covered: whole
 entries of tasks, notes, people, subscriptions, savings goals, debts,
 countdowns, supplies, time blocks, objectives, recipes, planned meals, trips,
 chores, expiry dates, routines, gift ideas, decisions, waiting list items, belongings, time capsules, wins, energy ratings, skills (with their
-practice log) and lists (including
+practice log), year reviews, intentions, principles and lists (including
 `clear_done_tasks`, `clear_checked_items`, `remove_list_items` and
 `delete_list`). Not covered: logged entries (use `undo_last_log`), parts of an
 entry (a key result, a packing item, a practice session) and habits, goals, budgets, reminders and
@@ -56,6 +56,8 @@ WATCHED: Dict[str, tuple] = {
     "delete_wish": ("wishes",), "delete_belonging": ("belongings",), "delete_time_capsule": ("capsules",),
     "delete_win": ("wins",), "delete_energy_entry": ("energy",),
     "delete_skill": ("skills",),
+    "delete_year_review": ("yearreviews",), "delete_intention": ("intentions",),
+    "delete_principle": ("principles",),
 }
 NOUNS = {"tasks": "task", "notes": "note", "people": "person", "subscriptions": "subscription", "savings": "savings goal",
          "debts": "debt", "countdowns": "countdown", "supplies": "supply", "timeblocks": "time block", "okrs": "objective",
@@ -64,7 +66,8 @@ NOUNS = {"tasks": "task", "notes": "note", "people": "person", "subscriptions": 
          "wheel": "life wheel check-in", "library": "library item", "inbox": "inbox item", "reviews": "weekly review", "cards": "flashcard", "networth": "account", "projects": "project", "waiting": "waiting item",
          "experiments": "experiment", "tripwires": "tripwire", "timebudgets": "time budget",
          "wishes": "waiting list item", "belongings": "belonging", "capsules": "time capsule",
-         "wins": "win", "energy": "energy rating", "skills": "skill"}
+         "wins": "win", "energy": "energy rating", "skills": "skill",
+         "yearreviews": "year review", "intentions": "intention", "principles": "principle"}
 _LABEL_KEYS = ("name", "title", "text", "idea", "what", "who", "symptom", "front", "week", "category", "activity")
 
 
@@ -83,6 +86,9 @@ def row_label(row: Dict[str, Any]) -> str:
         if isinstance(v, str) and v.strip():
             text = " ".join(v.split())
             return text if len(text) <= MAX_LABEL else text[:MAX_LABEL - 3] + "..."
+    year = row.get("year")
+    if isinstance(year, int) and not isinstance(year, bool):   # a year review is known by its year
+        return f"Year review {year}"
     return str(row.get("id", "entry"))
 
 

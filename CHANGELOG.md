@@ -2,6 +2,27 @@
 
 All notable changes to Hermes Life OS, newest first. The latest releases are also summarised in the [README](README.md#whats-new).
 
+**v1.59.0 - Year in Review**
+- New **year review**: `start_year_review` gathers one calendar year from all your planner data
+  (tasks and priorities done, projects finished, books and shows finished, trips, wins, practice
+  hours per skill, focus hours, decisions and experiments, weekly reviews, money not spent,
+  subscriptions cancelled, time capsules and how the year's intentions went), then asks five
+  questions. `save_year_review` keeps highlights, lessons, a word for the next year, a rating and
+  up to five intentions; `get_year_reviews` and `delete_year_review`.
+- New **intentions for the year**: `set_intentions` (up to five directions, not numeric goals),
+  `check_in_intention` (a 1-5 rating each month, with a note), `get_intentions` (the months side
+  by side) and `delete_intention`. In the first week of a month the agenda and a nudge ask for the
+  check-in of the month that just ended. Saving a year review sets the next year's intentions.
+- New **personal playbook**: `add_principle`, `get_playbook` (search by words or tag) and
+  `delete_principle`. `harvest_lessons` collects the lessons of reviewed decisions, weekly and year
+  reviews and concluded experiments that are not in the playbook yet, each with the call that
+  adds it. The agenda shows one principle a day, in turn.
+- Search, trash, export, backups, profiles, the health check and repair hints cover the three new
+  stores.
+- Fix: `hermes-life-os-tool` no longer prints a `BrokenPipeError` traceback when its output is cut
+  short, as in `hermes-life-os-tool run get_belongings | head -3`.
+- 75 new tests - suite grew from 5437 to 5512.
+
 **v1.58.0 - Skills and Practice**
 - New **skills**: `add_skill` tracks something you are getting better at (an instrument, a
   language, drawing) with a target in hours (100 by default) and an optional weekly goal.

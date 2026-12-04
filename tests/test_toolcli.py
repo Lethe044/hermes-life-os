@@ -117,3 +117,22 @@ def test_version_matches_pyproject_and_init():
 
 def test_entry_point_is_declared():
     assert 'hermes-life-os-tool = "hermes_life_os.toolcli:main"' in (ROOT / "pyproject.toml").read_text()
+
+
+def test_a_closed_pipe_ends_quietly(monkeypatch, tmp_path):
+    """`hermes-life-os-tool run ... | head` must not print a BrokenPipeError traceback."""
+    import io
+    import toolcli
+
+    sink = open(tmp_path / "sink", "w")
+
+    class Closed(io.StringIO):
+        def write(self, s):
+            raise BrokenPipeError
+
+        def fileno(self):
+            return sink.fileno()
+
+    monkeypatch.setattr("sys.stdout", Closed())
+    toolcli._emit("hello")          # no exception
+    sink.close()
