@@ -107,6 +107,8 @@ GROUPS_FILE = HERMES_DIR / "groups.json"
 MEETINGS_FILE = HERMES_DIR / "meetings.json"
 SHUTDOWNS_FILE = HERMES_DIR / "shutdowns.json"
 LIFELIST_FILE = HERMES_DIR / "lifelist.json"
+VEHICLES_FILE = HERMES_DIR / "vehicles.json"
+METERS_FILE = HERMES_DIR / "meters.json"
 
 
 def _profile_dir(profile: Optional[str]) -> Path:
@@ -142,7 +144,7 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     global EXPERIMENTS_FILE, TRIPWIRES_FILE, TIMEBUDGETS_FILE
     global WISHES_FILE, BELONGINGS_FILE, CAPSULES_FILE, WINS_FILE, ENERGY_FILE, SKILLS_FILE
     global YEARREVIEWS_FILE, INTENTIONS_FILE, PRINCIPLES_FILE, GROUPS_FILE, MEETINGS_FILE
-    global SHUTDOWNS_FILE, LIFELIST_FILE
+    global SHUTDOWNS_FILE, LIFELIST_FILE, VEHICLES_FILE, METERS_FILE
 
     ACTIVE_PROFILE = profile or "default"
     HERMES_DIR = _profile_dir(ACTIVE_PROFILE)
@@ -214,6 +216,8 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     MEETINGS_FILE = HERMES_DIR / "meetings.json"
     SHUTDOWNS_FILE = HERMES_DIR / "shutdowns.json"
     LIFELIST_FILE = HERMES_DIR / "lifelist.json"
+    VEHICLES_FILE = HERMES_DIR / "vehicles.json"
+    METERS_FILE = HERMES_DIR / "meters.json"
 
     HERMES_DIR.mkdir(parents=True, exist_ok=True)
     return HERMES_DIR
@@ -445,6 +449,10 @@ def load_shutdowns() -> List:  return _load(SHUTDOWNS_FILE, [])
 def save_shutdowns(x):  _save(SHUTDOWNS_FILE, x)
 def load_lifelist() -> List:  return _load(LIFELIST_FILE, [])
 def save_lifelist(x):  _save(LIFELIST_FILE, x)
+def load_vehicles() -> List:  return _load(VEHICLES_FILE, [])
+def save_vehicles(x):  _save(VEHICLES_FILE, x)
+def load_meters() -> List:  return _load(METERS_FILE, [])
+def save_meters(x):  _save(METERS_FILE, x)
 
 
 # ---------------------------------------------------------------------------
@@ -532,6 +540,8 @@ DATA_STORES: Dict[str, tuple] = {
     "meetings":      ("MEETINGS_FILE",        "load_meetings", "save_meetings", list),
     "shutdowns":     ("SHUTDOWNS_FILE",       "load_shutdowns", "save_shutdowns", list),
     "lifelist":      ("LIFELIST_FILE",        "load_lifelist", "save_lifelist", list),
+    "vehicles":      ("VEHICLES_FILE",        "load_vehicles", "save_vehicles", list),
+    "meters":        ("METERS_FILE",          "load_meters", "save_meters", list),
 }
 
 

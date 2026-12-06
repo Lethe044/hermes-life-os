@@ -2,6 +2,26 @@
 
 All notable changes to Hermes Life OS, newest first. The latest releases are also summarised in the [README](README.md#whats-new).
 
+**v1.62.0 - Car and Home**
+- New **vehicle log**: `add_vehicle` (km or miles), `log_fuel` and `log_vehicle_service`, each with
+  the odometer reading, which can never go down. `get_vehicle_report` shows the real consumption
+  (full tank to full tank, so partial fill-ups are counted right), the cost per km of fuel and
+  services, how far you drive a month and when each service is due: by distance, by time or
+  whichever comes first, with a predicted date from your recent driving. Fuel and service costs
+  go to your spending log (category `car`). `delete_vehicle_entry` and `delete_vehicle`.
+- A service due within 1000 km (600 mi) or 30 days, or overdue, shows in the agenda and a nudge;
+  the week ahead lists it once its date falls in the coming week.
+- New **home meters**: `add_meter` (electricity, water, gas or any counter, with an optional price
+  per unit), `log_meter_reading`, `get_meter_report`, `delete_meter_reading` and `delete_meter`.
+  Use between readings is spread over the days between them, so readings can be weeks apart. The
+  report shows the use and cost per day, this month's estimate, and warns when the latest stretch
+  is 50% or more above your usual (a leak, a heater left on). A nudge asks for a reading after
+  five weeks, or about such a jump.
+- The year review adds the distance driven with fuel and service spending, and each meter's use
+  and cost. Search, trash, export, backups, profiles, the health check and repair hints cover the
+  two new stores.
+- 61 new tests - suite grew from 5637 to 5698.
+
 **v1.61.0 - Days and Dreams**
 - New **close the day**, the evening side of `plan_my_day`: `start_shutdown` shows what today
   brought (tasks, priorities and time blocks done, focus and practice time, wins, money spent),

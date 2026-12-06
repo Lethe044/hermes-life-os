@@ -37,6 +37,8 @@ CASES = [
     ("delete_expense_group", [("add_expense_group", {"name": "Flat", "members": ["Ali"]})], {"group": "flat"}, "groups", "Flat"),
     ("delete_meeting", [("log_meeting", {"title": "Kickoff"})], {"meeting": "kickoff"}, "meetings", "Kickoff"),
     ("delete_life_list_item", [("add_to_life_list", {"text": "See the northern lights"})], {"item": "northern"}, "lifelist", "See the northern lights"),
+    ("delete_vehicle", [("add_vehicle", {"name": "Clio", "odometer": 1000})], {"vehicle": "clio"}, "vehicles", "Clio"),
+    ("delete_meter", [("add_meter", {"name": "Electricity", "unit": "kWh"})], {"meter": "elec"}, "meters", "Electricity"),
     ("delete_time_capsule", [("add_time_capsule", {"message": "hi", "open_on": "in 1 year", "title": "Future me"})], {"capsule": "future"}, "capsules", "Future me"),
 ]
 

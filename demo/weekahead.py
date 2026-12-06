@@ -126,9 +126,14 @@ def _capsules(days: int) -> List[Item]:
             for r in capsules.listing() if capsules.state(r) != "opened"]
 
 
+def _vehicles(days: int) -> List[Item]:
+    import vehicles
+    return vehicles.week_items(days)
+
+
 SOURCES: List[Callable[[int], List[Item]]] = [_tasks, _blocks, _meals, _birthdays, _subscriptions, _debts, _countdowns,
                                               _chores, _expiries, _trips, _decisions,
-                                              _wishes, _loans, _capsules]
+                                              _wishes, _loans, _capsules, _vehicles]
 
 
 def parse_days(value: Any) -> int:

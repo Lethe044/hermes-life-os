@@ -145,6 +145,11 @@ def facts(year: int) -> Dict[str, Any]:
     caps = _rows("load_capsules")
     f["capsules_written"] = sum(1 for r in caps if _in(r.get("created"), year))
     f["capsules_next_year"] = sum(1 for r in caps if _in(r.get("open_on"), year + 1))
+    for key, module in (("vehicles", "vehicles"), ("meters", "meters")):
+        try:
+            f[key] = __import__(module).year_lines(year)
+        except Exception:  # noqa: BLE001
+            f[key] = []
     try:
         import lifelist
         f["life_list"] = lifelist.done_in(year)
@@ -192,6 +197,10 @@ def format_facts(f: Dict[str, Any]) -> str:
     if f["wishes_skipped"] or f["wishes_bought"]:
         money = f", {f['not_spent']:.2f} not spent" if f["not_spent"] else ""
         add(f"- Buy waiting list: {f['wishes_skipped']} skipped{money}, {f['wishes_bought']} bought")
+    if f.get("vehicles"):
+        add(f"- On the road: {'; '.join(f['vehicles'])}")
+    if f.get("meters"):
+        add(f"- At home: {'; '.join(f['meters'])}")
     if f["subs_cancelled"]:
         add(f"- Subscriptions cancelled: {', '.join(f['subs_cancelled'][:6])} ({f['subs_saved_monthly']:.2f}/month less)")
     if f["capsules_written"] or f["capsules_next_year"]:
