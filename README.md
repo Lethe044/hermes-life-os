@@ -56,6 +56,10 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Judge a subscription | "is my gym worth it?" | `get_subscription_value` |
 | Remember what went well | "log a win: I shipped the login page" | `log_win` |
 | See what drains you | "what gives me energy and what takes it?" | `get_energy_audit` |
+| Track the car | "I filled 42 litres for 2100 at 49,500 km" | `log_fuel` |
+| Know when the service is due | "when is the next oil change?" | `get_vehicle_report` |
+| Read the meters | "water meter shows 158" | `log_meter_reading` |
+| Spot a leak | "is my water use normal?" | `get_meter_report` |
 | Close the day | "let's close the day" | `start_shutdown`, `close_day` |
 | See what keeps slipping | "which tasks do I keep pushing to tomorrow?" | `get_shutdowns` |
 | Keep a bucket list | "add 'see the northern lights' to my life list" | `add_to_life_list` |
@@ -76,13 +80,13 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Undo a mistake | "put the rent task back" | `restore_deleted` |
 | Understand yourself | "what affects my sleep?" | `get_correlations` |
 
-All 384 tools are listed in the [tool reference](docs/TOOLS.md).
+All 395 tools are listed in the [tool reference](docs/TOOLS.md).
 
 ## Contents
 
 - **Start here:** [What it does](#what-it-does) · [Architecture](#architecture) · [Quick start](#quick-start) · [Chat mode](#chat-mode)
 - **Your data:** [Encryption](#encryption-at-rest-optional) · [Automatic backups](#automatic-backups) · [Restore](#restore) · [Health check](#health-check-doctor) · [Data export](#data-export)
-- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Together](#together-shared-expenses--meetings) · [Days and dreams](#close-the-day--life-list) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
+- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Together](#together-shared-expenses--meetings) · [Days and dreams](#close-the-day--life-list) · [Car and home](#car--home-meters) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
 - **Insights:** [Pattern detection](#pattern-detection) · [Life review](#life-review---the-flagship-retrospective-report) · [Dashboard](#dashboard)
 - **Connect:** [Telegram](#telegram-bot) · [Discord](#discord-bot) · [Slack](#slack-bot) · [Local REST API](#local-rest-api) · [Plugins](#plugin-system-add-your-own-tools-no-fork-required)
 - **Project:** [Project structure](#project-structure) · [What's new](#whats-new) · [Running tests](#running-tests)
@@ -648,6 +652,23 @@ recently deleted list.
   when one is short or over.
 - **Estimate accuracy**: how long finished tasks really took (from focus sessions with the same
   task name) against their estimate. With three such tasks the workload forecast scales by it.
+
+## Car & Home Meters
+
+```
+"add my Clio, 40,000 km"               "filled 42 litres for 2100 at 41,400 km"
+"oil change at 40,100 km, every 10,000 km or 12 months, 3000"      "when is the next service?"
+"add the water meter in m3 at 30 a unit, it shows 100"            "water meter: 158"
+```
+
+- **Vehicle log**: consumption is measured from one full tank to the next, the way a careful
+  driver does it by hand, so a half fill-up in between does not skew it. A service with
+  `every_km` gets a date from how far you have driven in the last 90 days; with `every_months`
+  too, the earlier of the two counts.
+- **Home meters**: readings can be irregular; use is spread over the days between readings. A
+  stretch 50% above the weighted usual of the earlier ones (with at least three to compare) is
+  flagged at once, which is how a dripping tap or a forgotten heater gets noticed in days rather
+  than at the next bill.
 
 ## Close the Day & Life List
 
@@ -2391,6 +2412,26 @@ Not medical or therapeutic advice - a reflection of your own patterns,
 phrased as a nudge, nothing more.
 
 ## What's New
+
+**v1.62.0 - Car and Home**
+- New **vehicle log**: `add_vehicle` (km or miles), `log_fuel` and `log_vehicle_service`, each with
+  the odometer reading, which can never go down. `get_vehicle_report` shows the real consumption
+  (full tank to full tank, so partial fill-ups are counted right), the cost per km of fuel and
+  services, how far you drive a month and when each service is due: by distance, by time or
+  whichever comes first, with a predicted date from your recent driving. Fuel and service costs
+  go to your spending log (category `car`). `delete_vehicle_entry` and `delete_vehicle`.
+- A service due within 1000 km (600 mi) or 30 days, or overdue, shows in the agenda and a nudge;
+  the week ahead lists it once its date falls in the coming week.
+- New **home meters**: `add_meter` (electricity, water, gas or any counter, with an optional price
+  per unit), `log_meter_reading`, `get_meter_report`, `delete_meter_reading` and `delete_meter`.
+  Use between readings is spread over the days between them, so readings can be weeks apart. The
+  report shows the use and cost per day, this month's estimate, and warns when the latest stretch
+  is 50% or more above your usual (a leak, a heater left on). A nudge asks for a reading after
+  five weeks, or about such a jump.
+- The year review adds the distance driven with fuel and service spending, and each meter's use
+  and cost. Search, trash, export, backups, profiles, the health check and repair hints cover the
+  two new stores.
+- 61 new tests - suite grew from 5637 to 5698.
 
 **v1.61.0 - Days and Dreams**
 - New **close the day**, the evening side of `plan_my_day`: `start_shutdown` shows what today

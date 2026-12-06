@@ -407,6 +407,20 @@ def _lifelist(r):
                 f"update_life_list_item(item={r['id']!r}, fields={{'by_year': '', 'done': False}}) or delete_life_list_item")
 
 
+def _vehicles(r):
+    import vehicles
+    if not vehicles.valid(r):
+        return ("no name, an unknown unit or an unreadable odometer",
+                f"delete_vehicle(vehicle={r['id']!r}) and add it again with add_vehicle")
+
+
+def _meters(r):
+    import meters
+    if not meters.valid(r):
+        return ("no name or unit, or an unusable price",
+                f"delete_meter(meter={r['id']!r}) and add it again with add_meter")
+
+
 def _trash(r):
     import storage
     if r.get("store") not in storage.DATA_STORES or r.get("store") == "trash" or not isinstance(r.get("rows"), list):
@@ -435,6 +449,7 @@ CHECKS: List[Tuple[str, Check]] = [
     ("yearreviews", _yearreviews), ("intentions", _intentions), ("principles", _principles),
     ("groups", _groups), ("meetings", _meetings),
     ("shutdowns", _shutdowns), ("lifelist", _lifelist),
+    ("vehicles", _vehicles), ("meters", _meters),
 ]
 
 

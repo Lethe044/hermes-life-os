@@ -10,7 +10,7 @@ trash.py, recledger.py, priorities.py, planday.py, wheel.py, library.py, calenda
 wishes.py, belongings.py, capsules.py, subvalue.py, staletasks.py,
 wins.py, energyaudit.py, nexttask.py, skills.py,
 yearreview.py, intentions.py, playbook.py, groups.py, meetings.py,
-shutdown.py, lifelist.py and (the pin tools) backup.py, plus the tool name -> module map
+shutdown.py, lifelist.py, vehicles.py, meters.py and (the pin tools) backup.py, plus the tool name -> module map
 tools.py uses to dispatch them. Kept apart from those modules so that
 importing tools.py never imports (and never binds to) the storage layer of
 modules that only matter when one of their tools is actually called.
@@ -591,7 +591,7 @@ BACKUP_PIN_SCHEMAS = [
 SEARCH_SCHEMAS = [
     _tool("search_everything", "Search all your planner data at once (tasks, notes, lists, people, subscriptions, "
                                "savings, debts, countdowns, supplies, symptoms, recipes, meal plan, trips, objectives, "
-                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, reminders, habits, goals) for some words. Results are grouped by area "
+                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, vehicles, meters, reminders, habits, goals) for some words. Results are grouped by area "
                                "with ids you can use in the matching tools. For things you logged, use search_logs.",
           {"query": {"type": "string"},
            "areas": {"type": "array", "items": {"type": "string"}, "description": "Only these areas, e.g. notes, tasks."},
@@ -1134,6 +1134,50 @@ LIFELIST_SCHEMAS = [
                                     "goal, a skill).", {}, []),
 ]
 
+_VEHICLE_REF = {"type": "string", "description": "The vehicle's name or id; optional with one vehicle."}
+
+VEHICLE_SCHEMAS = [
+    _tool("add_vehicle", "Start a logbook for a car, motorbike or van with its current odometer reading.",
+          {"name": {"type": "string"}, "odometer": {"type": "number"},
+           "unit": {"type": "string", "enum": ["km", "mi"], "description": "Default km."}}, ["name"]),
+    _tool("log_fuel", "Log a fill-up with the odometer reading; the cost is also logged as an expense.",
+          {"vehicle": _VEHICLE_REF, "amount": {"type": "number", "description": "Litres (or gallons)."},
+           "cost": {"type": "number"}, "odometer": {"type": "number"},
+           "full": {"type": "boolean", "description": "Filled to the top (default true); needed for the consumption."},
+           "date": {"type": "string"}, "log_expense": {"type": "boolean", "description": "Default true."}},
+          ["amount", "odometer"]),
+    _tool("log_vehicle_service", "Log a service or repair with the odometer reading and, for a recurring one, when the next "
+                                 "is due (every_km and/or every_months).",
+          {"vehicle": _VEHICLE_REF, "what": {"type": "string"}, "cost": {"type": "number"}, "odometer": {"type": "number"},
+           "every_km": {"type": "number", "description": "Distance between services, in the vehicle's unit."},
+           "every_months": {"type": "integer"}, "date": {"type": "string"},
+           "log_expense": {"type": "boolean", "description": "Default true."}}, ["what", "odometer"]),
+    _tool("get_vehicle_report", "Consumption (full tank to full tank), cost per km, distance a month, services due with a "
+                                "predicted date, and recent entries.",
+          {"vehicle": _VEHICLE_REF, "days": {"type": "integer", "description": "30 to 3650, default 365."}}, []),
+    _tool("delete_vehicle_entry", "Remove a fill-up or service logged by mistake (the latest unless an entry id is given).",
+          {"vehicle": _VEHICLE_REF, "entry": {"type": "string"}}, []),
+    _tool("delete_vehicle", "Delete a vehicle with its whole log.", {"vehicle": _VEHICLE_REF}, ["vehicle"]),
+]
+
+_METER_REF = {"type": "string", "description": "The meter's name or id; optional with one meter."}
+
+METER_SCHEMAS = [
+    _tool("add_meter", "Track a home meter (electricity, water, gas) with its unit, an optional price per unit and a first "
+                       "reading.",
+          {"name": {"type": "string"}, "unit": {"type": "string", "description": "For example kWh or m3."},
+           "price": {"type": "number"}, "reading": {"type": "number"}}, ["name", "unit"]),
+    _tool("log_meter_reading", "Note a meter reading (it cannot go down). Says the use per day since the last reading and "
+                               "warns about a jump.",
+          {"meter": _METER_REF, "value": {"type": "number"}, "date": {"type": "string"}}, ["value"]),
+    _tool("get_meter_report", "Use per day, this month's estimate with its cost, a jump warning and recent stretches; "
+                              "without a meter, an overview of all.",
+          {"meter": _METER_REF, "days": {"type": "integer", "description": "7 to 3650, default 90."}}, []),
+    _tool("delete_meter_reading", "Remove a wrong reading (the latest unless a reading id or date is given).",
+          {"meter": _METER_REF, "reading": {"type": "string"}}, []),
+    _tool("delete_meter", "Delete a meter with its readings.", {"meter": _METER_REF}, ["meter"]),
+]
+
 PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_SCHEMAS + AGENDA_SCHEMAS
                    + LIST_SCHEMAS + SAVINGS_SCHEMAS + SYMPTOM_SCHEMAS + NOTE_SCHEMAS
                    + INCOME_SCHEMAS + DEBT_SCHEMAS + COUNTDOWN_SCHEMAS + SUPPLY_SCHEMAS
@@ -1149,7 +1193,8 @@ PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_S
                    + BATCH_SCHEMAS + WISH_SCHEMAS + BELONGING_SCHEMAS + CAPSULE_SCHEMAS
                    + SUBVALUE_SCHEMAS + STALE_TASK_SCHEMAS + WIN_SCHEMAS + ENERGY_SCHEMAS
                    + NEXT_TASK_SCHEMAS + SKILL_SCHEMAS + YEAR_REVIEW_SCHEMAS + INTENTION_SCHEMAS
-                   + PLAYBOOK_SCHEMAS + GROUP_SCHEMAS + MEETING_SCHEMAS + SHUTDOWN_SCHEMAS + LIFELIST_SCHEMAS)
+                   + PLAYBOOK_SCHEMAS + GROUP_SCHEMAS + MEETING_SCHEMAS + SHUTDOWN_SCHEMAS + LIFELIST_SCHEMAS
+                   + VEHICLE_SCHEMAS + METER_SCHEMAS)
 
 TOOL_MODULES: Dict[str, str] = {}
 for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBSCRIPTION_SCHEMAS, "subscriptions"),
@@ -1176,6 +1221,7 @@ for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBS
                           (SKILL_SCHEMAS, "skills"), (YEAR_REVIEW_SCHEMAS, "yearreview"),
                           (INTENTION_SCHEMAS, "intentions"), (PLAYBOOK_SCHEMAS, "playbook"),
                           (GROUP_SCHEMAS, "groups"), (MEETING_SCHEMAS, "meetings"),
-                          (SHUTDOWN_SCHEMAS, "shutdown"), (LIFELIST_SCHEMAS, "lifelist")):
+                          (SHUTDOWN_SCHEMAS, "shutdown"), (LIFELIST_SCHEMAS, "lifelist"),
+                          (VEHICLE_SCHEMAS, "vehicles"), (METER_SCHEMAS, "meters")):
     for _s in _schemas:
         TOOL_MODULES[_s["function"]["name"]] = _module

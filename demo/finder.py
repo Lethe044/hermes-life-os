@@ -4,7 +4,7 @@ Hermes Life OS - Search Everything
 One search over all the planner data that is kept as lists of entries: tasks,
 notes, lists, people, subscriptions, savings goals, debts, countdowns, supplies,
 symptoms, recipes, the meal plan, trips (with their packing and itinerary),
-objectives, time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library items, inbox items, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, reminders, habits and goals. Every word of the query
+objectives, time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library items, inbox items, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, vehicles and their services, meters, reminders, habits and goals. Every word of the query
 has to appear somewhere in an entry (any case); results are grouped by area, an
 entry whose main name matches comes first, and each line carries the id to use
 with the tool of that area. Logged entries (meals, sleep, spending and so on)
@@ -154,6 +154,10 @@ SOURCES: Dict[str, Tuple[str, Callable, Callable, Callable]] = {
                       lambda r: f"{_s(r.get('text'))} ({'done' if r.get('done') else 'life list'})"),
     "shutdowns": _spec("load_shutdowns", lambda r: f"Day closed {_s(r.get('date'))}", lambda r: [_s(r.get("note"))],
                        lambda r: f"{_s(r.get('date'))}: {_s(r.get('note'))}"),
+    "vehicles": _spec("load_vehicles", lambda r: _s(r.get("name")), lambda r: _names(r.get("services"), "what"),
+                      lambda r: f"{_s(r.get('name'))} (vehicle)"),
+    "meters": _spec("load_meters", lambda r: _s(r.get("name")), lambda r: [_s(r.get("unit"))],
+                    lambda r: f"{_s(r.get('name'))} meter ({_s(r.get('unit'))})"),
     "recs": _spec("load_recs", lambda r: _s(r.get("message")), lambda r: [_s(r.get("note")), _s(r.get("metric"))],
                   lambda r: f"{_s(r.get('message'))} ({_s(r.get('status'))})"),
     "reminders": _spec("load_reminders", lambda r: _s(r.get("text")), lambda r: [],
