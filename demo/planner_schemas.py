@@ -10,7 +10,8 @@ trash.py, recledger.py, priorities.py, planday.py, wheel.py, library.py, calenda
 wishes.py, belongings.py, capsules.py, subvalue.py, staletasks.py,
 wins.py, energyaudit.py, nexttask.py, skills.py,
 yearreview.py, intentions.py, playbook.py, groups.py, meetings.py,
-shutdown.py, lifelist.py, vehicles.py, meters.py and (the pin tools) backup.py, plus the tool name -> module map
+shutdown.py, lifelist.py, vehicles.py, meters.py,
+pets.py, inventory.py and (the pin tools) backup.py, plus the tool name -> module map
 tools.py uses to dispatch them. Kept apart from those modules so that
 importing tools.py never imports (and never binds to) the storage layer of
 modules that only matter when one of their tools is actually called.
@@ -591,7 +592,7 @@ BACKUP_PIN_SCHEMAS = [
 SEARCH_SCHEMAS = [
     _tool("search_everything", "Search all your planner data at once (tasks, notes, lists, people, subscriptions, "
                                "savings, debts, countdowns, supplies, symptoms, recipes, meal plan, trips, objectives, "
-                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, vehicles, meters, reminders, habits, goals) for some words. Results are grouped by area "
+                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, vehicles, meters, pets, the home inventory, reminders, habits, goals) for some words. Results are grouped by area "
                                "with ids you can use in the matching tools. For things you logged, use search_logs.",
           {"query": {"type": "string"},
            "areas": {"type": "array", "items": {"type": "string"}, "description": "Only these areas, e.g. notes, tasks."},
@@ -1178,6 +1179,46 @@ METER_SCHEMAS = [
     _tool("delete_meter", "Delete a meter with its readings.", {"meter": _METER_REF}, ["meter"]),
 ]
 
+_PET_REF = {"type": "string", "description": "The pet's name or id; optional with one pet."}
+
+PET_SCHEMAS = [
+    _tool("add_pet", "Start a care record for a pet.",
+          {"name": {"type": "string"}, "species": {"type": "string", "description": "For example cat or dog."},
+           "birthday": {"type": "string", "description": "YYYY-MM-DD."}, "notes": {"type": "string"}}, ["name"]),
+    _tool("log_pet_weight", "Note a pet's weight in kilograms (one per day; a second one that day replaces it).",
+          {"pet": _PET_REF, "kg": {"type": "number"}, "date": {"type": "string"}}, ["kg"]),
+    _tool("log_pet_care", "Log a vaccination, treatment, vet visit, grooming or a note about a pet; with every_months the "
+                          "next one is reminded.",
+          {"pet": _PET_REF, "what": {"type": "string"},
+           "kind": {"type": "string", "enum": ["vaccine", "treatment", "vet", "grooming", "note"]},
+           "every_months": {"type": "integer"}, "date": {"type": "string"}, "notes": {"type": "string"}}, ["what"]),
+    _tool("get_pets", "Each pet (or one) with age, weight trend, what care is due, supplies and recent care.",
+          {"pet": _PET_REF}, []),
+    _tool("prepare_vet_visit", "What to tell the vet: weight trend, notes and care since the last visit, what is due.",
+          {"pet": _PET_REF}, []),
+    _tool("delete_pet_entry", "Remove a weight or care entry logged by mistake (the latest unless an entry id is given).",
+          {"pet": _PET_REF, "entry": {"type": "string"}}, []),
+    _tool("delete_pet", "Delete a pet's care record.", {"pet": _PET_REF}, ["pet"]),
+]
+
+_INVENTORY_REF = {"type": "string", "description": "The item's name or id."}
+
+INVENTORY_SCHEMAS = [
+    _tool("add_inventory_item", "Add something of value to the home inventory, with its room, value, purchase date, serial "
+                                "number and where the receipt is; a warranty is added to your expiry dates.",
+          {"name": {"type": "string"}, "room": {"type": "string"}, "value": {"type": "number"},
+           "purchased": {"type": "string", "description": "YYYY-MM-DD."}, "serial": {"type": "string"},
+           "receipt": {"type": "string", "description": "Where the receipt is (a folder, an email, a photo)."},
+           "warranty_months": {"type": "integer"}, "notes": {"type": "string"}}, ["name"]),
+    _tool("get_inventory", "The home inventory by room with totals, or the insurance view: totals, most valuable items "
+                           "and what is missing (value, serial, receipt).",
+          {"view": {"type": "string", "enum": ["rooms", "insurance"]}, "room": {"type": "string"},
+           "query": {"type": "string"}}, []),
+    _tool("update_inventory_item", "Change an inventory item: name, room, value, purchased, serial, receipt or notes.",
+          {"item": _INVENTORY_REF, "fields": {"type": "object"}}, ["item", "fields"]),
+    _tool("delete_inventory_item", "Remove an item from the home inventory.", {"item": _INVENTORY_REF}, ["item"]),
+]
+
 PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_SCHEMAS + AGENDA_SCHEMAS
                    + LIST_SCHEMAS + SAVINGS_SCHEMAS + SYMPTOM_SCHEMAS + NOTE_SCHEMAS
                    + INCOME_SCHEMAS + DEBT_SCHEMAS + COUNTDOWN_SCHEMAS + SUPPLY_SCHEMAS
@@ -1194,7 +1235,7 @@ PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_S
                    + SUBVALUE_SCHEMAS + STALE_TASK_SCHEMAS + WIN_SCHEMAS + ENERGY_SCHEMAS
                    + NEXT_TASK_SCHEMAS + SKILL_SCHEMAS + YEAR_REVIEW_SCHEMAS + INTENTION_SCHEMAS
                    + PLAYBOOK_SCHEMAS + GROUP_SCHEMAS + MEETING_SCHEMAS + SHUTDOWN_SCHEMAS + LIFELIST_SCHEMAS
-                   + VEHICLE_SCHEMAS + METER_SCHEMAS)
+                   + VEHICLE_SCHEMAS + METER_SCHEMAS + PET_SCHEMAS + INVENTORY_SCHEMAS)
 
 TOOL_MODULES: Dict[str, str] = {}
 for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBSCRIPTION_SCHEMAS, "subscriptions"),
@@ -1222,6 +1263,7 @@ for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBS
                           (INTENTION_SCHEMAS, "intentions"), (PLAYBOOK_SCHEMAS, "playbook"),
                           (GROUP_SCHEMAS, "groups"), (MEETING_SCHEMAS, "meetings"),
                           (SHUTDOWN_SCHEMAS, "shutdown"), (LIFELIST_SCHEMAS, "lifelist"),
-                          (VEHICLE_SCHEMAS, "vehicles"), (METER_SCHEMAS, "meters")):
+                          (VEHICLE_SCHEMAS, "vehicles"), (METER_SCHEMAS, "meters"),
+                          (PET_SCHEMAS, "pets"), (INVENTORY_SCHEMAS, "inventory")):
     for _s in _schemas:
         TOOL_MODULES[_s["function"]["name"]] = _module

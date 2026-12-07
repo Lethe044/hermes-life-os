@@ -109,6 +109,8 @@ SHUTDOWNS_FILE = HERMES_DIR / "shutdowns.json"
 LIFELIST_FILE = HERMES_DIR / "lifelist.json"
 VEHICLES_FILE = HERMES_DIR / "vehicles.json"
 METERS_FILE = HERMES_DIR / "meters.json"
+PETS_FILE = HERMES_DIR / "pets.json"
+INVENTORY_FILE = HERMES_DIR / "inventory.json"
 
 
 def _profile_dir(profile: Optional[str]) -> Path:
@@ -144,7 +146,7 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     global EXPERIMENTS_FILE, TRIPWIRES_FILE, TIMEBUDGETS_FILE
     global WISHES_FILE, BELONGINGS_FILE, CAPSULES_FILE, WINS_FILE, ENERGY_FILE, SKILLS_FILE
     global YEARREVIEWS_FILE, INTENTIONS_FILE, PRINCIPLES_FILE, GROUPS_FILE, MEETINGS_FILE
-    global SHUTDOWNS_FILE, LIFELIST_FILE, VEHICLES_FILE, METERS_FILE
+    global SHUTDOWNS_FILE, LIFELIST_FILE, VEHICLES_FILE, METERS_FILE, PETS_FILE, INVENTORY_FILE
 
     ACTIVE_PROFILE = profile or "default"
     HERMES_DIR = _profile_dir(ACTIVE_PROFILE)
@@ -218,6 +220,8 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     LIFELIST_FILE = HERMES_DIR / "lifelist.json"
     VEHICLES_FILE = HERMES_DIR / "vehicles.json"
     METERS_FILE = HERMES_DIR / "meters.json"
+    PETS_FILE = HERMES_DIR / "pets.json"
+    INVENTORY_FILE = HERMES_DIR / "inventory.json"
 
     HERMES_DIR.mkdir(parents=True, exist_ok=True)
     return HERMES_DIR
@@ -453,6 +457,10 @@ def load_vehicles() -> List:  return _load(VEHICLES_FILE, [])
 def save_vehicles(x):  _save(VEHICLES_FILE, x)
 def load_meters() -> List:  return _load(METERS_FILE, [])
 def save_meters(x):  _save(METERS_FILE, x)
+def load_pets() -> List:  return _load(PETS_FILE, [])
+def save_pets(x):  _save(PETS_FILE, x)
+def load_inventory() -> List:  return _load(INVENTORY_FILE, [])
+def save_inventory(x):  _save(INVENTORY_FILE, x)
 
 
 # ---------------------------------------------------------------------------
@@ -542,6 +550,8 @@ DATA_STORES: Dict[str, tuple] = {
     "lifelist":      ("LIFELIST_FILE",        "load_lifelist", "save_lifelist", list),
     "vehicles":      ("VEHICLES_FILE",        "load_vehicles", "save_vehicles", list),
     "meters":        ("METERS_FILE",          "load_meters", "save_meters", list),
+    "pets":          ("PETS_FILE",            "load_pets", "save_pets", list),
+    "inventory":     ("INVENTORY_FILE",       "load_inventory", "save_inventory", list),
 }
 
 

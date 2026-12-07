@@ -421,6 +421,20 @@ def _meters(r):
                 f"delete_meter(meter={r['id']!r}) and add it again with add_meter")
 
 
+def _pets(r):
+    import pets
+    if not pets.valid(r):
+        return ("no name, an unreadable birthday or an unusable record",
+                f"delete_pet(pet={r['id']!r}) and add it again with add_pet")
+
+
+def _inventory(r):
+    import inventory
+    if not inventory.valid(r):
+        return ("no name or room, an unusable value or purchase date",
+                f"update_inventory_item(item={r['id']!r}, fields={{'room': 'other', 'value': '', 'purchased': ''}})")
+
+
 def _trash(r):
     import storage
     if r.get("store") not in storage.DATA_STORES or r.get("store") == "trash" or not isinstance(r.get("rows"), list):
@@ -450,6 +464,7 @@ CHECKS: List[Tuple[str, Check]] = [
     ("groups", _groups), ("meetings", _meetings),
     ("shutdowns", _shutdowns), ("lifelist", _lifelist),
     ("vehicles", _vehicles), ("meters", _meters),
+    ("pets", _pets), ("inventory", _inventory),
 ]
 
 

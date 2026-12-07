@@ -2,6 +2,26 @@
 
 All notable changes to Hermes Life OS, newest first. The latest releases are also summarised in the [README](README.md#whats-new).
 
+**v1.63.0 - Care at Home**
+- New **pet care**: `add_pet` (species, birthday), `log_pet_weight` and `log_pet_care`
+  (vaccinations, treatments, vet visits, grooming and notes; `every_months` makes one repeat).
+  `get_pets` shows each pet's age, the weight trend over about three months, what care is due or
+  overdue, supplies whose name mentions the pet (see `add_supply`) and the recent care.
+  `delete_pet_entry` and `delete_pet`.
+- New **`prepare_vet_visit`**: what the vet will ask about, on one page: the weighings and every note
+  and treatment since the last vet visit, a weight change of 5% or more called out, what is due
+  and the pet's supplies.
+- Care that is due within 14 days or overdue shows in the agenda and a nudge; the week ahead lists
+  it, and pet birthdays, once they fall in the coming days.
+- New **home inventory**: `add_inventory_item` keeps what is worth something, room by room, with
+  its value, purchase date, serial number and where the receipt is. A warranty becomes an expiry
+  date (category warranty), so its end is reminded like any other. `get_inventory` totals by room;
+  its insurance view lists the most valuable items and the gaps an insurer asks about (no value,
+  or no serial number or receipt from 200 up). `update_inventory_item` and `delete_inventory_item`.
+- Search, trash, export, backups, profiles, the health check and repair hints cover the two new
+  stores.
+- 56 new tests - suite grew from 5698 to 5754.
+
 **v1.62.0 - Car and Home**
 - New **vehicle log**: `add_vehicle` (km or miles), `log_fuel` and `log_vehicle_service`, each with
   the odometer reading, which can never go down. `get_vehicle_report` shows the real consumption

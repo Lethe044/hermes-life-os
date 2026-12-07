@@ -39,6 +39,8 @@ CASES = [
     ("delete_life_list_item", [("add_to_life_list", {"text": "See the northern lights"})], {"item": "northern"}, "lifelist", "See the northern lights"),
     ("delete_vehicle", [("add_vehicle", {"name": "Clio", "odometer": 1000})], {"vehicle": "clio"}, "vehicles", "Clio"),
     ("delete_meter", [("add_meter", {"name": "Electricity", "unit": "kWh"})], {"meter": "elec"}, "meters", "Electricity"),
+    ("delete_pet", [("add_pet", {"name": "Luna"})], {"pet": "luna"}, "pets", "Luna"),
+    ("delete_inventory_item", [("add_inventory_item", {"name": "Laptop", "room": "office"})], {"item": "laptop"}, "inventory", "Laptop"),
     ("delete_time_capsule", [("add_time_capsule", {"message": "hi", "open_on": "in 1 year", "title": "Future me"})], {"capsule": "future"}, "capsules", "Future me"),
 ]
 
