@@ -56,6 +56,10 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Judge a subscription | "is my gym worth it?" | `get_subscription_value` |
 | Remember what went well | "log a win: I shipped the login page" | `log_win` |
 | See what drains you | "what gives me energy and what takes it?" | `get_energy_audit` |
+| Look after a pet | "Luna had her rabies shot, every 12 months" | `log_pet_care` |
+| Get ready for the vet | "what should I tell the vet about Luna?" | `prepare_vet_visit` |
+| List your valuables | "add the TV in the living room, 30,000, 2-year warranty" | `add_inventory_item` |
+| Be ready for an insurer | "what is my home inventory worth, and what is missing?" | `get_inventory` |
 | Track the car | "I filled 42 litres for 2100 at 49,500 km" | `log_fuel` |
 | Know when the service is due | "when is the next oil change?" | `get_vehicle_report` |
 | Read the meters | "water meter shows 158" | `log_meter_reading` |
@@ -80,13 +84,13 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Undo a mistake | "put the rent task back" | `restore_deleted` |
 | Understand yourself | "what affects my sleep?" | `get_correlations` |
 
-All 395 tools are listed in the [tool reference](docs/TOOLS.md).
+All 406 tools are listed in the [tool reference](docs/TOOLS.md).
 
 ## Contents
 
 - **Start here:** [What it does](#what-it-does) · [Architecture](#architecture) · [Quick start](#quick-start) · [Chat mode](#chat-mode)
 - **Your data:** [Encryption](#encryption-at-rest-optional) · [Automatic backups](#automatic-backups) · [Restore](#restore) · [Health check](#health-check-doctor) · [Data export](#data-export)
-- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Together](#together-shared-expenses--meetings) · [Days and dreams](#close-the-day--life-list) · [Car and home](#car--home-meters) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
+- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Together](#together-shared-expenses--meetings) · [Days and dreams](#close-the-day--life-list) · [Car and home](#car--home-meters) · [Pets and inventory](#pet-care--home-inventory) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
 - **Insights:** [Pattern detection](#pattern-detection) · [Life review](#life-review---the-flagship-retrospective-report) · [Dashboard](#dashboard)
 - **Connect:** [Telegram](#telegram-bot) · [Discord](#discord-bot) · [Slack](#slack-bot) · [Local REST API](#local-rest-api) · [Plugins](#plugin-system-add-your-own-tools-no-fork-required)
 - **Project:** [Project structure](#project-structure) · [What's new](#whats-new) · [Running tests](#running-tests)
@@ -652,6 +656,21 @@ recently deleted list.
   when one is short or over.
 - **Estimate accuracy**: how long finished tasks really took (from focus sessions with the same
   task name) against their estimate. With three such tasks the workload forecast scales by it.
+
+## Pet Care & Home Inventory
+
+```
+"add Luna, a cat, born 2023-10-18"        "Luna weighs 4.9 kg"
+"Luna had the flea treatment, every 3 months"      "Luna keeps scratching her left ear"
+"what should I tell the vet?"             "add the laptop in the office, 45,000, serial C02X1"
+"what is my inventory worth for the insurance?"
+```
+
+- **Pet care**: one record per pet. A treatment with `every_months` is reminded when it comes up;
+  logging it again without the schedule keeps the schedule. Notes you write between visits are
+  exactly what `prepare_vet_visit` puts in front of you before the next one.
+- **Home inventory**: room by room, with what an insurer asks for. The insurance view names the
+  gaps, so the list gets complete a little at a time instead of after a loss.
 
 ## Car & Home Meters
 
@@ -2412,6 +2431,26 @@ Not medical or therapeutic advice - a reflection of your own patterns,
 phrased as a nudge, nothing more.
 
 ## What's New
+
+**v1.63.0 - Care at Home**
+- New **pet care**: `add_pet` (species, birthday), `log_pet_weight` and `log_pet_care`
+  (vaccinations, treatments, vet visits, grooming and notes; `every_months` makes one repeat).
+  `get_pets` shows each pet's age, the weight trend over about three months, what care is due or
+  overdue, supplies whose name mentions the pet (see `add_supply`) and the recent care.
+  `delete_pet_entry` and `delete_pet`.
+- New **`prepare_vet_visit`**: what the vet will ask about, on one page: the weighings and every note
+  and treatment since the last vet visit, a weight change of 5% or more called out, what is due
+  and the pet's supplies.
+- Care that is due within 14 days or overdue shows in the agenda and a nudge; the week ahead lists
+  it, and pet birthdays, once they fall in the coming days.
+- New **home inventory**: `add_inventory_item` keeps what is worth something, room by room, with
+  its value, purchase date, serial number and where the receipt is. A warranty becomes an expiry
+  date (category warranty), so its end is reminded like any other. `get_inventory` totals by room;
+  its insurance view lists the most valuable items and the gaps an insurer asks about (no value,
+  or no serial number or receipt from 200 up). `update_inventory_item` and `delete_inventory_item`.
+- Search, trash, export, backups, profiles, the health check and repair hints cover the two new
+  stores.
+- 56 new tests - suite grew from 5698 to 5754.
 
 **v1.62.0 - Car and Home**
 - New **vehicle log**: `add_vehicle` (km or miles), `log_fuel` and `log_vehicle_service`, each with

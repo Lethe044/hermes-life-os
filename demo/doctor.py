@@ -532,9 +532,15 @@ def check_planner_data() -> List[Dict[str, Any]]:
          "vehicle(s) have no name, an unknown unit, an unreadable odometer or a log that is not a list.")
     warn("meters", sum(1 for x in rows("meters") if not meters.valid(x)),
          "meter(s) have no name or unit, a price that is not a number or readings that are not a list.")
+    import inventory
+    import pets
+    warn("pets", sum(1 for x in rows("pets") if not pets.valid(x)),
+         "pet(s) have no name, an unreadable birthday or a record that is not a list.")
+    warn("inventory", sum(1 for x in rows("inventory") if not inventory.valid(x)),
+         "inventory item(s) have no name or room, a value that is not a number or an unreadable purchase date.")
     for name in ("tasks", "subscriptions", "people", "lists", "savings", "symptoms", "notes", "income", "debts",
                  "countdowns", "supplies", "timeblocks", "okrs", "recipes", "mealplan", "trips", "chores", "expiries",
-                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills", "yearreviews", "intentions", "principles", "groups", "meetings", "shutdowns", "lifelist", "vehicles", "meters"):
+                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills", "yearreviews", "intentions", "principles", "groups", "meetings", "shutdowns", "lifelist", "vehicles", "meters", "pets", "inventory"):
         ids = [r["id"] for r in rows(name) if isinstance(r.get("id"), str) and r["id"]]
         dupes = len({i for i in ids if ids.count(i) > 1})
         warn(name, dupes, "id(s) are shared by more than one entry, so editing or deleting by id only reaches "
