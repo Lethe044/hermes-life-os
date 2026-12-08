@@ -3,8 +3,10 @@ Hermes Life OS - Calendar Export
 ==================================
 Writes your planner as a standard .ics file that Google Calendar, Apple
 Calendar and Outlook can import: time blocks, task due dates, birthdays (a
-yearly repeat), countdowns, trips, expiry dates, chores, subscription renewals
-and decision reviews. Every event gets a stable id, so importing a newer export
+yearly repeat), countdowns, trips, expiry dates, chores, subscription renewals,
+decision reviews, vehicle services, pet care and pet birthdays, lent things
+due back, time capsules that open and waiting list items to decide on, hosted events, job application follow-ups,
+recurring checklists, writing deadlines and invoice due dates. Every event gets a stable id, so importing a newer export
 updates the earlier events instead of duplicating them. Read-only for your
 data: the file lands in the profile's exports folder and nothing is sent
 anywhere.
@@ -12,12 +14,14 @@ anywhere.
 
 from __future__ import annotations
 
+import hashlib
 from datetime import date, timedelta
 from typing import Any, Callable, Dict, Iterable, List, Optional
 
 import clock
 
-SECTIONS = ("blocks", "tasks", "birthdays", "countdowns", "trips", "expiries", "chores", "renewals", "decisions")
+SECTIONS = ("blocks", "tasks", "birthdays", "countdowns", "trips", "expiries", "chores", "renewals", "decisions",
+            "services", "pets", "loans", "capsules", "wishes", "events", "jobs", "checklists", "writing", "invoices")
 DEFAULT_DAYS = 365
 MAX_DAYS = 1100
 PRODID = "-//Hermes Life OS//Calendar Export//EN"
@@ -198,6 +202,30 @@ def _renewals(lo: date, hi: date) -> List[List[str]]:
     return out
 
 
+def _from_items(items: List[Any], prefix: str, category: str, lo: date, hi: date) -> List[List[str]]:
+    """Events from (YYYY-MM-DD, text) pairs, as the week ahead lists them. The uid comes
+    from the date and the text, so a newer export updates the same event."""
+    out = []
+    for when, text in items:
+        day = _day(when)
+        if day is None or not lo <= day <= hi:
+            continue
+        uid = hashlib.sha1(f"{when}|{text}".encode("utf-8")).hexdigest()[:12]
+        out.append(_event(f"{prefix}-{uid}", str(text), day=day, category=category))
+    return out
+
+
+def _week_source(module: str, function: str, prefix: str, category: str, lo: date, hi: date) -> List[List[str]]:
+    days = max(0, (hi - clock.today()).days)
+    return _from_items(getattr(__import__(module), function)(days), prefix, category, lo, hi)
+
+
+def _hooked(module: str, lo: date, hi: date) -> List[List[str]]:
+    """Events from a module's own calendar_items(lo, hi): (uid, day, summary, category)."""
+    return [_event(uid, summary, day=day, category=category)
+            for uid, day, summary, category in __import__(module).calendar_items(lo, hi)]
+
+
 def build(days: int = DEFAULT_DAYS, sections: Optional[Iterable[str]] = None) -> Dict[str, Any]:
     """The calendar text and counts per section: {"text", "counts", "total"}.
     Covers today through `days` days ahead (time blocks and tasks from the past
@@ -220,6 +248,16 @@ def build(days: int = DEFAULT_DAYS, sections: Optional[Iterable[str]] = None) ->
                                      day=_day(r.get("review")), category="decision")
                               for r in _rows("decisions") if r.get("status") != "reviewed"
                               and _day(r.get("review")) is not None and today <= _day(r.get("review")) <= hi],
+        "services": lambda: _week_source("vehicles", "week_items", "service", "vehicle", today, hi),
+        "pets": lambda: _week_source("pets", "week_items", "pet", "pet", today, hi),
+        "loans": lambda: _week_source("weekahead", "_loans", "loan", "loan", today, hi),
+        "capsules": lambda: _week_source("weekahead", "_capsules", "capsule", "time capsule", today, hi),
+        "wishes": lambda: _week_source("weekahead", "_wishes", "wish", "waiting list", today, hi),
+        "events": lambda: _hooked("events", today, hi),
+        "jobs": lambda: _hooked("jobsearch", today, hi),
+        "checklists": lambda: _hooked("checklists", today, hi),
+        "writing": lambda: _hooked("writing", today, hi),
+        "invoices": lambda: _hooked("timetracking", today, hi),
     }
     counts: Dict[str, int] = {}
     body: List[str] = []

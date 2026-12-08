@@ -40,6 +40,13 @@ CASES = [
     ("delete_vehicle", [("add_vehicle", {"name": "Clio", "odometer": 1000})], {"vehicle": "clio"}, "vehicles", "Clio"),
     ("delete_meter", [("add_meter", {"name": "Electricity", "unit": "kWh"})], {"meter": "elec"}, "meters", "Electricity"),
     ("delete_pet", [("add_pet", {"name": "Luna"})], {"pet": "luna"}, "pets", "Luna"),
+    ("delete_holding", [("add_holding", {"name": "World fund", "symbol": "VWCE"})], {"holding": "vwce"}, "portfolio", "World fund"),
+    ("delete_event", [("add_event", {"name": "Garden party", "date": "2026-10-20"})], {"event": "garden"}, "events", "Garden party"),
+    ("delete_application", [("add_application", {"company": "Acme", "role": "Dev"})], {"application": "acme"}, "applications", "Acme"),
+    ("delete_checklist", [("create_checklist", {"name": "Trip prep", "items": ["Passport"]})], {"checklist": "trip"}, "checklists", "Trip prep"),
+    ("delete_writing_project", [("add_writing_project", {"name": "Novel", "target": 50000})], {"project": "novel"}, "writing", "Novel"),
+    ("delete_client", [("add_client", {"name": "Acme Co", "rate": 50})], {"client": "acme"}, "timelog", "Acme Co"),
+    ("delete_lift", [("log_lift", {"exercise": "Squat", "sets": "3x5 @ 100"})], {}, "lifts", "Squat"),
     ("delete_inventory_item", [("add_inventory_item", {"name": "Laptop", "room": "office"})], {"item": "laptop"}, "inventory", "Laptop"),
     ("delete_time_capsule", [("add_time_capsule", {"message": "hi", "open_on": "in 1 year", "title": "Future me"})], {"capsule": "future"}, "capsules", "Future me"),
 ]

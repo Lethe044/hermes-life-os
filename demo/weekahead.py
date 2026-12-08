@@ -136,9 +136,17 @@ def _pets(days: int) -> List[Item]:
     return pets.week_items(days)
 
 
+def _hooked(module: str) -> Callable[[int], List[Item]]:
+    """A week ahead source from a module's own week_items(days)."""
+    def source(days: int) -> List[Item]:
+        return __import__(module).week_items(days)
+    return source
+
+
 SOURCES: List[Callable[[int], List[Item]]] = [_tasks, _blocks, _meals, _birthdays, _subscriptions, _debts, _countdowns,
                                               _chores, _expiries, _trips, _decisions,
                                               _wishes, _loans, _capsules, _vehicles, _pets]
+SOURCES += [_hooked(m) for m in ("investments", "events", "jobsearch", "checklists", "writing", "timetracking", "strength")]
 
 
 def parse_days(value: Any) -> int:

@@ -56,6 +56,14 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Judge a subscription | "is my gym worth it?" | `get_subscription_value` |
 | Remember what went well | "log a win: I shipped the login page" | `log_win` |
 | See what drains you | "what gives me energy and what takes it?" | `get_energy_audit` |
+| Track investments | "bought 20 VWCE at 100" | `log_trade` |
+| Rebalance | "how far is my portfolio from 70/30?" | `suggest_rebalance` |
+| Plan a party | "Ali's 40th on the 24th; Ayse +1, Can, Deniz" | `add_event`, `add_event_guests` |
+| Run a job search | "I have an interview at Acme on Friday" | `move_application` |
+| Reuse a checklist | "start my monthly money close" | `start_checklist` |
+| Write a book | "I wrote 1500 words today" | `log_words` |
+| Bill your time | "start the timer for Acme", "invoice Acme" | `start_timer`, `create_invoice` |
+| Log a lift | "bench 3x5 at 80" | `log_lift` |
 | Look after a pet | "Luna had her rabies shot, every 12 months" | `log_pet_care` |
 | Get ready for the vet | "what should I tell the vet about Luna?" | `prepare_vet_visit` |
 | List your valuables | "add the TV in the living room, 30,000, 2-year warranty" | `add_inventory_item` |
@@ -84,13 +92,13 @@ Ask in plain language; Hermes calls the right tool and answers from your own dat
 | Undo a mistake | "put the rent task back" | `restore_deleted` |
 | Understand yourself | "what affects my sleep?" | `get_correlations` |
 
-All 406 tools are listed in the [tool reference](docs/TOOLS.md).
+All 456 tools are listed in the [tool reference](docs/TOOLS.md).
 
 ## Contents
 
 - **Start here:** [What it does](#what-it-does) · [Architecture](#architecture) · [Quick start](#quick-start) · [Chat mode](#chat-mode)
 - **Your data:** [Encryption](#encryption-at-rest-optional) · [Automatic backups](#automatic-backups) · [Restore](#restore) · [Health check](#health-check-doctor) · [Data export](#data-export)
-- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Together](#together-shared-expenses--meetings) · [Days and dreams](#close-the-day--life-list) · [Car and home](#car--home-meters) · [Pets and inventory](#pet-care--home-inventory) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
+- **Planner:** [Tasks, agenda](#planner-tasks-body-metrics-subscriptions-people--todays-agenda) · [Priorities, plan my day, life wheel, library](#daily-priorities-plan-my-day-life-wheel-library--calendar-export) · [Inbox, weekly review](#inbox--weekly-review) · [Flashcards, net worth](#flashcards--net-worth) · [Projects, waiting for](#projects--waiting-for) · [Experiments, tripwires, foresight](#experiments-tripwires--foresight) · [Waiting list, belongings, time capsules, wins](#waiting-list-belongings-time-capsules--wins) · [Skills and practice](#skills--practice) · [Year in review](#year-in-review-intentions--playbook) · [Together](#together-shared-expenses--meetings) · [Days and dreams](#close-the-day--life-list) · [Car and home](#car--home-meters) · [Pets and inventory](#pet-care--home-inventory) · [Seven new fronts](#money-events-work-writing--training) · [Time blocks, objectives, recipes, trips](#time-blocks-objectives-recipes--trips) · [Chores, routines, decisions](#chores-expiry-dates-routines-gift-ideas--decisions) · [Recently deleted](#recently-deleted-recommendation-ledger--pinned-backups)
 - **Insights:** [Pattern detection](#pattern-detection) · [Life review](#life-review---the-flagship-retrospective-report) · [Dashboard](#dashboard)
 - **Connect:** [Telegram](#telegram-bot) · [Discord](#discord-bot) · [Slack](#slack-bot) · [Local REST API](#local-rest-api) · [Plugins](#plugin-system-add-your-own-tools-no-fork-required)
 - **Project:** [Project structure](#project-structure) · [What's new](#whats-new) · [Running tests](#running-tests)
@@ -656,6 +664,33 @@ recently deleted list.
   when one is short or over.
 - **Estimate accuracy**: how long finished tasks really took (from focus sessions with the same
   task name) against their estimate. With three such tasks the workload forecast scales by it.
+
+## Money, Events, Work, Writing & Training
+
+```
+"bought 20 VWCE at 100, fee 5"          "VWCE is 125 now"          "targets: funds 70, bonds 30"
+"Ali's 40th on 2026-10-24 at 19:00; guests Ayse +1, Can, Deniz"   "Ayse is coming, vegetarian"
+"applied to Acme for Backend Engineer"  "interview at Acme on Friday"   "how is my job search going?"
+"start my monthly money close"          "tick 1 and 3"
+"novel: 50,000 words by November 30"    "I'm at 14,200 words"
+"start the timer for Acme"              "stop"                     "invoice Acme"
+"bench 82.5x5, 85x3"                    "what are my records?"
+```
+
+- **Investments**: a manual portfolio. Average cost basis, gains, dividends and allocation by
+  asset class; `suggest_rebalance` says how much to buy or sell per class to reach your targets.
+- **Events**: guests, answers, plus-ones and diets, to-dos that are real tasks, costs against a
+  budget. Unanswered guests are nudged in the week before.
+- **Job search**: a pipeline from saved to accepted, with follow-ups and interviews in your agenda,
+  and response and interview rates that count where each application got furthest.
+- **Checklists**: templates you run again and again; ticks belong to a run, so the template stays
+  clean. Recurring ones are reminded.
+- **Writing**: the pace a deadline needs, whether you are ahead of a straight line to it, and the
+  finish date at your recent pace.
+- **Time tracking**: timers and manual entries per client and project, then invoices numbered per
+  year; a paid invoice becomes income.
+- **Strength training**: sets typed the way you would write them down; records are checked on every
+  session and show up in your life timeline.
 
 ## Pet Care & Home Inventory
 
@@ -2431,6 +2466,47 @@ Not medical or therapeutic advice - a reflection of your own patterns,
 phrased as a nudge, nothing more.
 
 ## What's New
+
+**v1.64.0 - Seven New Fronts**
+- New **investments**: `add_holding`, `log_trade` (buy, sell, dividend), `update_price`,
+  `get_portfolio`, `set_target_allocation`, `suggest_rebalance`, `delete_trade` and
+  `delete_holding`. Prices are entered by you, never fetched. Average cost basis, realized and
+  unrealized gains, dividends, allocation by asset class against your targets, and a nudge when
+  a price is stale or the allocation drifts more than 5 points.
+- New **event planning**: `add_event`, `add_event_guests` ("Ayse +1"), `set_rsvp` (with diets),
+  `add_event_task` (a real task due a number of days before), `log_event_cost` (also logged as an
+  expense), `get_event`, `update_event` and `delete_event`. The event page shows the countdown,
+  guests by answer, the headcount, diets, to-dos and the budget; unanswered guests are nudged in
+  the last week.
+- New **job search**: `add_application`, `move_application` (saved, applied, screening,
+  interview, offer, accepted, rejected, withdrawn), `log_application_note`, `get_applications`
+  (a pipeline with response and interview rates and applications with no news for 14 days),
+  `get_application`, `update_application` and `delete_application`. Follow-ups (10 days after
+  applying by default) and interviews show in the agenda, the week ahead and a nudge.
+- New **checklists**: `create_checklist`, `start_checklist`, `check_items` (by number, range,
+  words or all), `get_checklist`, `update_checklist`, `abandon_checklist_run` and
+  `delete_checklist`. A checklist is a template; each use is a run with its own ticks, and a
+  checklist with `every_days` is reminded when it is due again.
+- New **writing projects**: `add_writing_project`, `log_words` (words written, or the
+  manuscript's total), `get_writing_progress` (pace needed for the deadline, on track or behind,
+  streak, best day, projected finish and a 14-day chart), `update_writing_project` and
+  `delete_writing_project`.
+- New **time tracking and invoices**: `add_client` (hourly rate), `start_timer`, `stop_timer`,
+  `log_time`, `get_timesheet` (hours per client and project, unbilled value), `create_invoice`
+  (numbered per year, from unbilled billable time), `mark_invoice_paid` (also logged as income),
+  `get_invoices`, `delete_time_entry` and `delete_client`. Overdue invoices and long-running
+  timers are nudged.
+- New **strength training**: `log_lift` (sets as text: "3x5 @ 80", "80x5, 82.5x5", "5x5x100"),
+  `get_lift_progress`, `get_personal_records`, `get_training_volume` and `delete_lift`. Every
+  session is checked for records (heaviest weight, best estimated 1RM, most reps at a weight),
+  and lifts you have stopped doing are nudged.
+- All seven are part of the agenda, nudges, week ahead, life timeline (kinds investments,
+  events, jobs, checklists, writing, invoices, lifts), year review, search, trash, export,
+  backups, profiles, the health check and repair hints.
+- `export_calendar` gains ten sections: vehicle services, pet care and birthdays, lent things due
+  back, time capsules, waiting list decisions, events, job follow-ups, checklists, writing
+  deadlines and invoice due dates, all with stable ids.
+- 385 new tests - suite grew from 5754 to 6139.
 
 **v1.63.0 - Care at Home**
 - New **pet care**: `add_pet` (species, birthday), `log_pet_weight` and `log_pet_care`

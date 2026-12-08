@@ -11,7 +11,8 @@ wishes.py, belongings.py, capsules.py, subvalue.py, staletasks.py,
 wins.py, energyaudit.py, nexttask.py, skills.py,
 yearreview.py, intentions.py, playbook.py, groups.py, meetings.py,
 shutdown.py, lifelist.py, vehicles.py, meters.py,
-pets.py, inventory.py and (the pin tools) backup.py, plus the tool name -> module map
+pets.py, inventory.py,
+investments.py, events.py, jobsearch.py, checklists.py, writing.py, timetracking.py, strength.py and (the pin tools) backup.py, plus the tool name -> module map
 tools.py uses to dispatch them. Kept apart from those modules so that
 importing tools.py never imports (and never binds to) the storage layer of
 modules that only matter when one of their tools is actually called.
@@ -592,7 +593,7 @@ BACKUP_PIN_SCHEMAS = [
 SEARCH_SCHEMAS = [
     _tool("search_everything", "Search all your planner data at once (tasks, notes, lists, people, subscriptions, "
                                "savings, debts, countdowns, supplies, symptoms, recipes, meal plan, trips, objectives, "
-                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, vehicles, meters, pets, the home inventory, reminders, habits, goals) for some words. Results are grouped by area "
+                               "time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library, inbox, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, vehicles, meters, pets, the home inventory, investments, events, job applications, checklists, writing projects, clients and invoices, lift sessions, reminders, habits, goals) for some words. Results are grouped by area "
                                "with ids you can use in the matching tools. For things you logged, use search_logs.",
           {"query": {"type": "string"},
            "areas": {"type": "array", "items": {"type": "string"}, "description": "Only these areas, e.g. notes, tasks."},
@@ -668,11 +669,14 @@ LIBRARY_SCHEMAS = [
 
 CALENDAR_SCHEMAS = [
     _tool("export_calendar", "Write an .ics calendar file (time blocks, task due dates, birthdays, countdowns, trips, expiry "
-                             "dates, chores, renewals, decision reviews) that Google, Apple and Outlook calendars can import.",
+                             "dates, chores, renewals, decision reviews, vehicle services, pet care, loans due back, time "
+                             "capsules, waiting list decisions, events, job follow-ups, checklists, writing deadlines, "
+                             "invoices) that Google, Apple and Outlook calendars can import.",
           {"days": {"type": "integer", "description": "How far ahead, 1-1100, default 365."},
            "sections": {"type": "array", "items": {"type": "string", "enum": ["blocks", "tasks", "birthdays", "countdowns",
                                                                                 "trips", "expiries", "chores", "renewals",
-                                                                                "decisions"]},
+                                                                                "decisions", "services", "pets", "loans", "capsules", "wishes",
+                                                                                "events", "jobs", "checklists", "writing", "invoices"]},
                         "description": "Default: all."}}, []),
 ]
 
@@ -852,7 +856,8 @@ TIMELINE_SCHEMAS = [
                                "experiments, daily health logs, skill practice, meetings and the life list.",
           {"days": {"type": "integer", "description": "How many days back, 1 to 90, default 7."},
            "kinds": {"type": "string", "description": "Comma separated filter: tasks, priorities, blocks, library, trips, "
-                                                      "reviews, wheel, decisions, waiting, experiments, health, focus, practice, meetings, lifelist."}}, []),
+                                                      "reviews, wheel, decisions, waiting, experiments, health, focus, practice, meetings, lifelist, "
+                                                 "investments, events, jobs, checklists, writing, invoices, lifts."}}, []),
 ]
 
 ESTIMATE_SCHEMAS = [
@@ -1219,6 +1224,263 @@ INVENTORY_SCHEMAS = [
     _tool("delete_inventory_item", "Remove an item from the home inventory.", {"item": _INVENTORY_REF}, ["item"]),
 ]
 
+INVESTMENT_SCHEMAS = [
+    _tool("add_holding", "Add a holding to the investment portfolio (a stock, fund or ETF, bond, crypto, gold...); with "
+                         "units and price it also records the first buy. Prices are never fetched: you enter them.",
+          {"name": {"type": "string"}, "symbol": {"type": "string", "description": "Ticker, for example VWCE."},
+           "asset_class": {"type": "string",
+                           "enum": ["stocks", "bonds", "funds", "crypto", "cash", "gold", "real_estate", "other"],
+                           "description": "Default other; etf means funds, equity means stocks."},
+           "units": {"type": "number", "description": "Units bought (needs price)."},
+           "price": {"type": "number", "description": "Price per unit paid; also the current price."},
+           "date": {"type": "string", "description": "YYYY-MM-DD of the first buy, default today."},
+           "fee": {"type": "number", "description": "Fee paid on the first buy."}}, ["name"]),
+    _tool("log_trade", "Log a buy, sell or dividend for a holding (average cost method; a sale reports its realized "
+                       "gain). Selling more units than held is refused.",
+          {"holding": {"type": "string", "description": "The holding's name, symbol or id."},
+           "kind": {"type": "string", "enum": ["buy", "sell", "dividend"]},
+           "units": {"type": "number", "description": "For a buy or sell."},
+           "price": {"type": "number", "description": "Price per unit, for a buy or sell."},
+           "amount": {"type": "number", "description": "Cash received, for a dividend."},
+           "fee": {"type": "number", "description": "Fee on a buy or sell."},
+           "date": {"type": "string", "description": "YYYY-MM-DD, default today (past dates allowed)."}}, ["kind"]),
+    _tool("update_price", "Set the latest price of a holding (you enter it; nothing is fetched).",
+          {"holding": {"type": "string", "description": "The holding's name, symbol or id."},
+           "price": {"type": "number"}, "date": {"type": "string", "description": "YYYY-MM-DD, default today."}},
+          ["price"]),
+    _tool("get_portfolio", "The portfolio: each holding's units, value, cost basis, unrealized gain and share, totals, "
+                           "this year's realized gains and dividends, and the allocation (against the targets when set). "
+                           "With holding: its detail and trades.",
+          {"holding": {"type": "string", "description": "The holding's name, symbol or id."}}, []),
+    _tool("set_target_allocation", "Set the target share of each asset class; the percentages must add up to 100.",
+          {"targets": {"type": "object", "description": "Asset class to percent, for example "
+                                                        "{\"stocks\": 60, \"bonds\": 30, \"gold\": 10}."}},
+          ["targets"]),
+    _tool("suggest_rebalance", "How much to buy or sell of each asset class to get back to the target allocation "
+                               "(classes within 2 points are on target). Changes nothing.", {}, []),
+    _tool("delete_trade", "Remove a trade logged by mistake (the latest by date unless a trade id is given).",
+          {"holding": {"type": "string", "description": "The holding's name, symbol or id."},
+           "trade": {"type": "string", "description": "The trade id from get_portfolio(holding=...)."}}, []),
+    _tool("delete_holding", "Delete a holding with all its trades.",
+          {"holding": {"type": "string", "description": "The holding's name, symbol or id."}}, ["holding"]),
+]
+
+EVENT_SCHEMAS = [
+    _tool("add_event", "Plan an event you host or organise (a party, a wedding, a dinner, an offsite) for today or "
+                       "later.",
+          {"name": {"type": "string"},
+           "date": {"type": "string", "description": "YYYY-MM-DD, today, tomorrow, in 3 weeks or a weekday name."},
+           "time": {"type": "string", "description": "HH:MM."}, "place": {"type": "string"},
+           "budget": {"type": "number", "description": "The total budget, a plain number."},
+           "notes": {"type": "string"}}, ["name", "date"]),
+    _tool("add_event_guests", "Invite guests to an event; 'Ayse +1' gives a plus-one. Names already on the list are "
+                              "skipped and reported.",
+          {"event": {"type": "string", "description": "The event's id or some words from its name (may be left out "
+                                                      "when only one event is upcoming)."},
+           "guests": {"type": "array", "items": {"type": "string"},
+                      "description": "Names, each optionally with +N plus-ones; text like 'Ali; Ayse +1' works too."}},
+          ["guests"]),
+    _tool("set_rsvp", "Record a guest's answer, with plus-ones, a diet and a note.",
+          {"event": {"type": "string", "description": "The event's id or some words from its name (may be left out "
+                                                      "when only one event is upcoming)."},
+           "guest": {"type": "string", "description": "The guest's name (some words of it) or id."},
+           "rsvp": {"type": "string", "enum": ["yes", "no", "maybe", "invited"]},
+           "plus": {"type": "integer", "description": "Plus-ones coming along (0 to 20)."},
+           "diet": {"type": "string", "description": "For example vegetarian or no nuts; '' clears it."},
+           "note": {"type": "string"}}, ["guest", "rsvp"]),
+    _tool("add_event_task", "Add a to-do for an event as a real task (tag event), due a number of days before it "
+                            "(today if that day has passed).",
+          {"event": {"type": "string", "description": "The event's id or some words from its name (may be left out "
+                                                      "when only one event is upcoming)."},
+           "text": {"type": "string"},
+           "days_before": {"type": "integer", "description": "0 (the day itself, default) to 365."}}, ["text"]),
+    _tool("log_event_cost", "Record a cost of an event against its budget; also logged as an expense (category events) "
+                            "unless log_expense is false.",
+          {"event": {"type": "string", "description": "The event's id or some words from its name (may be left out "
+                                                      "when only one event is upcoming)."},
+           "amount": {"type": "number"}, "what": {"type": "string"},
+           "date": {"type": "string", "description": "YYYY-MM-DD, today or earlier (default today)."},
+           "log_expense": {"type": "boolean", "description": "Default true."}}, ["amount", "what"]),
+    _tool("get_event", "Without an event: upcoming events and the last 3 past ones with countdown, RSVPs and budget. "
+                       "With one: guests by answer, headcount, diets, to-dos, costs and budget left.",
+          {"event": {"type": "string", "description": "The event's id or some words from its name."}}, []),
+    _tool("update_event", "Change an event's name, date, time ('' clears), place, budget ('' clears) or notes.",
+          {"event": {"type": "string", "description": "The event's id or some words from its name (may be left out "
+                                                      "when only one event is upcoming)."},
+           "fields": {"type": "object", "description": "Any of name, date, time, place, budget, notes."}}, ["fields"]),
+    _tool("delete_event", "Delete an event with its guest list and costs; its tasks and logged expenses stay.",
+          {"event": {"type": "string", "description": "The event's id or some words from its name."}}, ["event"]),
+]
+
+JOB_SCHEMAS = [
+    _tool("add_application", "Track a job application. An application in stage applied gets a follow-up 10 days later "
+                             "unless follow_up says otherwise; the same company and role cannot be open twice.",
+          {"company": {"type": "string"}, "role": {"type": "string"},
+           "stage": {"type": "string", "enum": ["saved", "applied", "screening", "interview", "offer", "accepted",
+                                                "rejected", "withdrawn"], "description": "Default applied."},
+           "link": {"type": "string"}, "salary": {"type": "number", "description": "A plain number, for example 85000."},
+           "contact": {"type": "string", "description": "Recruiter or referrer."}, "notes": {"type": "string"},
+           "follow_up": {"type": "string", "description": "YYYY-MM-DD, today, tomorrow, in 3 days, a weekday name, or none. In stage interview it is the interview date."}}, ["company", "role"]),
+    _tool("move_application", "Move an application to another stage (history keeps every move, backwards too). Moving to "
+                              "applied sets a follow-up in 10 days; other stages have none unless follow_up is given.",
+          {"application": {"type": "string", "description": "The application's id (from get_applications) or words from its company and role."},
+           "stage": {"type": "string", "description": "saved, applied, screening (phone screen), interview, offer, "
+                                                      "accepted, rejected or withdrawn (declined)."},
+           "note": {"type": "string"}, "follow_up": {"type": "string", "description": "YYYY-MM-DD, today, tomorrow, in 3 days, a weekday name, or none. In stage interview it is the interview date."}}, ["application", "stage"]),
+    _tool("log_application_note", "Add a note to an application's history without changing its stage, for example "
+                                  "'sent thank-you email'; optionally set the next follow-up.",
+          {"application": {"type": "string", "description": "The application's id (from get_applications) or words from its company and role."}, "note": {"type": "string"}, "follow_up": {"type": "string", "description": "YYYY-MM-DD, today, tomorrow, in 3 days, a weekday name, or none. In stage interview it is the interview date."}},
+          ["application", "note"]),
+    _tool("get_applications", "The job search pipeline by stage with days in stage, follow-ups, applications with no news "
+                              "for 14 days, and response, interview and offer totals.",
+          {"filter": {"type": "string", "enum": ["active", "all", "closed"], "description": "Default active."}}, []),
+    _tool("get_application", "One application in full with its history.", {"application": {"type": "string", "description": "The application's id (from get_applications) or words from its company and role."}},
+          ["application"]),
+    _tool("update_application", "Change an application's company, role, link, salary, contact, notes or follow_up "
+                                "(a blank value clears it).",
+          {"application": {"type": "string", "description": "The application's id (from get_applications) or words from its company and role."},
+           "fields": {"type": "object", "description": "Any of company, role, link, salary, contact, notes, follow_up."}},
+          ["application", "fields"]),
+    _tool("delete_application", "Delete an application and its history.", {"application": {"type": "string", "description": "The application's id (from get_applications) or words from its company and role."}},
+          ["application"]),
+]
+
+CHECKLIST_SCHEMAS = [
+    _tool("create_checklist", "Create a reusable checklist (a template such as 'Before a trip' or 'Monthly money close'); "
+                              "each use is a separate run with its own ticks.",
+          {"name": {"type": "string"},
+           "items": {"type": "array", "items": {"type": "string"},
+                     "description": "1 to 60 items of up to 120 characters; one text with one item per line or "
+                                    "separated by ';' also works. Duplicates are removed."},
+           "every_days": {"type": "integer", "description": "Optional: run it every N days (1 to 366), e.g. 30 for a "
+                                                            "monthly close; it is then reminded when due."}},
+          ["name", "items"]),
+    _tool("start_checklist", "Start a run of a checklist and get its items numbered (refused while a run is open).",
+          {"checklist": {"type": "string", "description": "The checklist's id or some words from its name."}},
+          ["checklist"]),
+    _tool("check_items", "Tick items in the open run of a checklist; when every item is ticked the run is finished.",
+          {"checklist": {"type": "string", "description": "The checklist's id or some words from its name."},
+           "items": {"type": "string", "description": "Item numbers (1-based, '1, 3' or '2-4'), words from items, "
+                                                      "or 'all'. A list of numbers or texts also works."}},
+          ["checklist", "items"]),
+    _tool("get_checklist", "Without a checklist: every checklist with item count, last finished run, open run progress "
+                           "and due state. With one: its items ticked for the open run and the last 5 runs.",
+          {"checklist": {"type": "string", "description": "The checklist's id or some words from its name."}}, []),
+    _tool("update_checklist", "Change a checklist: name, items (replaces the template; an open run keeps ticks on items "
+                              "that remain) or every_days ('' or 0 to clear).",
+          {"checklist": {"type": "string", "description": "The checklist's id or some words from its name."},
+           "fields": {"type": "object"}}, ["checklist", "fields"]),
+    _tool("abandon_checklist_run", "Drop the open run of a checklist without finishing it.",
+          {"checklist": {"type": "string", "description": "The checklist's id or some words from its name."}},
+          ["checklist"]),
+    _tool("delete_checklist", "Delete a checklist with all its runs.",
+          {"checklist": {"type": "string", "description": "The checklist's id or some words from its name."}},
+          ["checklist"]),
+]
+
+WRITING_SCHEMAS = [
+    _tool("add_writing_project", "Start a writing project with a word target (a novel, a thesis, a blog series, "
+                                 "NaNoWriMo) and an optional deadline.",
+          {"name": {"type": "string"},
+           "target": {"type": "integer", "description": "Word target, 100 to 5,000,000."},
+           "deadline": {"type": "string", "description": "Optional YYYY-MM-DD, after today."},
+           "start_words": {"type": "integer", "description": "Words already written, below the target (default 0)."}},
+          ["name", "target"]),
+    _tool("log_words", "Log the words written on a day (added to that day's entry), or the manuscript's current total "
+                       "word count (the difference becomes that day's words). Reaching the target marks the project done.",
+          {"project": {"type": "string", "description": "The writing project's id or some words from its name; "
+                                                 "optional with one active project."},
+           "words": {"type": "integer", "description": "Words written, 1 to 50,000."},
+           "total": {"type": "integer", "description": "The manuscript's total word count now (instead of words); "
+                                                       "cannot be lower than the current total."},
+           "date": {"type": "string", "description": "YYYY-MM-DD, default today; past dates allowed."}},
+          []),
+    _tool("get_writing_progress", "Without a project: every active or paused project in one line. With one: total, words "
+                                  "in the last 7 and 30 days, streak, best day, pace needed for the deadline, on track or "
+                                  "behind, projected finish and a 14-day chart.",
+          {"project": {"type": "string", "description": "The writing project's id or some words from its name."}}, []),
+    _tool("update_writing_project", "Change a writing project: name, target, deadline (\"\" clears it) or status "
+                                    "(active, paused, done).",
+          {"project": {"type": "string", "description": "The writing project's id or some words from its name."},
+           "fields": {"type": "object"}}, ["project", "fields"]),
+    _tool("delete_writing_project", "Delete a writing project and its word log.",
+          {"project": {"type": "string", "description": "The writing project's id or some words from its name."}}, ["project"]),
+]
+
+TIMETRACK_SCHEMAS = [
+    _tool("add_client", "Add a client for time tracking with an hourly rate. With the name of an existing client it "
+                        "changes that client's rate or currency note (invoices already sent keep their amounts).",
+          {"name": {"type": "string"},
+           "rate": {"type": "number", "description": "Hourly rate, 0 or more (plain number, no currency). Default 0."},
+           "currency_note": {"type": "string", "description": "Shown next to this client's amounts, for example EUR."}},
+          ["name"]),
+    _tool("start_timer", "Start the work timer for a client (one timer at a time).",
+          {"client": {"type": "string", "description": "The client's id or some words from its name."},
+           "project": {"type": "string"}, "note": {"type": "string"}}, ["client"]),
+    _tool("stop_timer", "Stop the running timer and log its time (rounded up to the minute) on the day it started. "
+                        "A timer over 16 hours is kept; log the real time with log_time instead.",
+          {"note": {"type": "string", "description": "Replaces the note given at start_timer."}}, []),
+    _tool("log_time", "Log time worked for a client afterwards: minutes or hours, from 1 minute to 24 hours.",
+          {"client": {"type": "string", "description": "The client's id or some words from its name."},
+           "minutes": {"type": "integer"}, "hours": {"type": "number", "description": "Instead of minutes, e.g. 1.5."},
+           "project": {"type": "string"}, "date": {"type": "string", "description": "YYYY-MM-DD, today or earlier. "
+                                                                                    "Default today."},
+           "note": {"type": "string"},
+           "billable": {"type": "boolean", "description": "Default true."}}, ["client"]),
+    _tool("get_timesheet", "Hours per client and project in the last days (billable and not), time not invoiced yet "
+                           "with its value, the running timer and the most recent 20 entries with their ids.",
+          {"client": {"type": "string"}, "days": {"type": "integer", "description": "1 to 366, default 30."},
+           "project": {"type": "string", "description": "Only projects whose name contains this."}}, []),
+    _tool("create_invoice", "Invoice a client's billable time that is not invoiced yet (hours times the rate, to the "
+                            "cent). Numbers run per year: 2026-001, 2026-002.",
+          {"client": {"type": "string", "description": "The client's id or some words from its name."},
+           "days": {"type": "integer", "description": "Only time from the last days (1 to 366). Default all."},
+           "due_days": {"type": "integer", "description": "Days until payment is due, 0 to 365. Default 14."}},
+          ["client"]),
+    _tool("mark_invoice_paid", "Mark an invoice paid; by default the payment is also logged as income.",
+          {"invoice": {"type": "string", "description": "The invoice number (2026-001) or id."},
+           "date": {"type": "string", "description": "Day it was paid, YYYY-MM-DD. Default today."},
+           "log_income": {"type": "boolean", "description": "Default true."}}, ["invoice"]),
+    _tool("get_invoices", "List invoices with amount, due date and whether they are overdue.",
+          {"filter": {"type": "string", "enum": ["open", "paid", "all"], "description": "Default open."}}, []),
+    _tool("delete_time_entry", "Remove a time entry (the latest added one unless an id is given). Entries on an invoice "
+                               "stay. The id of the running timer discards it.",
+          {"entry": {"type": "string", "description": "The entry id from get_timesheet."}}, []),
+    _tool("delete_client", "Delete a client that has no open invoices. Its time entries and invoices stay, shown as "
+                           "deleted client.",
+          {"client": {"type": "string", "description": "The client's id or name."}}, ["client"]),
+]
+
+STRENGTH_SCHEMAS = [
+    _tool("log_lift", "Log one exercise session set by set. Says the volume (kg x reps), the best estimated 1RM "
+                      "(Epley) and any new personal record.",
+          {"exercise": {"type": "string",
+                       "description": "For example squat or bench press (bench, dl, ohp work too)."},
+           "sets": {"type": "string",
+                    "description": "Text: '3x5 @ 80' (sets x reps @ kg), '80x5, 82.5x5, 85x3' (kg x reps per set), "
+                                   "'5x5x100' (sets x reps x kg) or '8 @ 60' (reps @ kg); pieces can be mixed with "
+                                   "commas, use a dot for decimals and bw for bodyweight. A list of {kg, reps} objects "
+                                   "also works. kg 0-1000 (0 = bodyweight), reps 1-100, 1-30 sets."},
+           "date": {"type": "string", "description": "YYYY-MM-DD, default today."},
+           "note": {"type": "string"}}, ["exercise", "sets"]),
+    _tool("get_lift_progress", "One exercise's sessions in a window (top set, e1RM, volume), the e1RM change in %, a "
+                               "small e1RM chart and the days since the last session.",
+          {"exercise": {"type": "string",
+                       "description": "For example squat or bench press (bench, dl, ohp work too)."},
+           "days": {"type": "integer", "description": "Default 180."}}, ["exercise"]),
+    _tool("get_personal_records", "Records per exercise: heaviest set, best e1RM and most reps at the heaviest "
+                                  "weight, with dates. Without exercise: every exercise.",
+          {"exercise": {"type": "string",
+                       "description": "For example squat or bench press (bench, dl, ohp work too)."}}, []),
+    _tool("get_training_volume", "Lifting sessions and volume per exercise in a window, sessions per week, and "
+                                 "exercises not trained for 14+ days.",
+          {"days": {"type": "integer", "description": "Default 28."}}, []),
+    _tool("delete_lift", "Delete a lift session: the latest one, or the one with this id (or the latest of this "
+                         "exercise).",
+          {"lift": {"type": "string", "description": "The session id (from get_lift_progress). Default the latest."}},
+          []),
+]
+
 PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_SCHEMAS + AGENDA_SCHEMAS
                    + LIST_SCHEMAS + SAVINGS_SCHEMAS + SYMPTOM_SCHEMAS + NOTE_SCHEMAS
                    + INCOME_SCHEMAS + DEBT_SCHEMAS + COUNTDOWN_SCHEMAS + SUPPLY_SCHEMAS
@@ -1235,7 +1497,8 @@ PLANNER_SCHEMAS = (TASK_SCHEMAS + BODY_SCHEMAS + SUBSCRIPTION_SCHEMAS + PEOPLE_S
                    + SUBVALUE_SCHEMAS + STALE_TASK_SCHEMAS + WIN_SCHEMAS + ENERGY_SCHEMAS
                    + NEXT_TASK_SCHEMAS + SKILL_SCHEMAS + YEAR_REVIEW_SCHEMAS + INTENTION_SCHEMAS
                    + PLAYBOOK_SCHEMAS + GROUP_SCHEMAS + MEETING_SCHEMAS + SHUTDOWN_SCHEMAS + LIFELIST_SCHEMAS
-                   + VEHICLE_SCHEMAS + METER_SCHEMAS + PET_SCHEMAS + INVENTORY_SCHEMAS)
+                   + VEHICLE_SCHEMAS + METER_SCHEMAS + PET_SCHEMAS + INVENTORY_SCHEMAS
+                   + INVESTMENT_SCHEMAS + EVENT_SCHEMAS + JOB_SCHEMAS + CHECKLIST_SCHEMAS + WRITING_SCHEMAS + TIMETRACK_SCHEMAS + STRENGTH_SCHEMAS)
 
 TOOL_MODULES: Dict[str, str] = {}
 for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBSCRIPTION_SCHEMAS, "subscriptions"),
@@ -1264,6 +1527,7 @@ for _schemas, _module in ((TASK_SCHEMAS, "tasks"), (BODY_SCHEMAS, "body"), (SUBS
                           (GROUP_SCHEMAS, "groups"), (MEETING_SCHEMAS, "meetings"),
                           (SHUTDOWN_SCHEMAS, "shutdown"), (LIFELIST_SCHEMAS, "lifelist"),
                           (VEHICLE_SCHEMAS, "vehicles"), (METER_SCHEMAS, "meters"),
-                          (PET_SCHEMAS, "pets"), (INVENTORY_SCHEMAS, "inventory")):
+                          (PET_SCHEMAS, "pets"), (INVENTORY_SCHEMAS, "inventory"),
+                          (INVESTMENT_SCHEMAS, "investments"), (EVENT_SCHEMAS, "events"), (JOB_SCHEMAS, "jobsearch"), (CHECKLIST_SCHEMAS, "checklists"), (WRITING_SCHEMAS, "writing"), (TIMETRACK_SCHEMAS, "timetracking"), (STRENGTH_SCHEMAS, "strength")):
     for _s in _schemas:
         TOOL_MODULES[_s["function"]["name"]] = _module

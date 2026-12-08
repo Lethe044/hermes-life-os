@@ -538,9 +538,14 @@ def check_planner_data() -> List[Dict[str, Any]]:
          "pet(s) have no name, an unreadable birthday or a record that is not a list.")
     warn("inventory", sum(1 for x in rows("inventory") if not inventory.valid(x)),
          "inventory item(s) have no name or room, a value that is not a number or an unreadable purchase date.")
+    for store, module in (("portfolio", "investments"), ("events", "events"), ("applications", "jobsearch"), ("checklists", "checklists"), ("writing", "writing"), ("timelog", "timetracking"), ("lifts", "strength")):
+        bad = sum(1 for x in rows(store) if not __import__(module).valid(x))
+        warn(store, bad, "entries cannot be read (missing or wrong fields); get_repair_suggestions says how to fix "
+                         "each.")
     for name in ("tasks", "subscriptions", "people", "lists", "savings", "symptoms", "notes", "income", "debts",
                  "countdowns", "supplies", "timeblocks", "okrs", "recipes", "mealplan", "trips", "chores", "expiries",
-                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills", "yearreviews", "intentions", "principles", "groups", "meetings", "shutdowns", "lifelist", "vehicles", "meters", "pets", "inventory"):
+                 "routines", "gifts", "decisions", "trash", "recs", "priorities", "wheel", "library", "inbox", "reviews", "cards", "networth", "projects", "waiting", "experiments", "tripwires", "timebudgets", "wishes", "belongings", "capsules", "wins", "energy", "skills", "yearreviews", "intentions", "principles", "groups", "meetings", "shutdowns", "lifelist", "vehicles", "meters", "pets", "inventory",
+                 "portfolio", "events", "applications", "checklists", "writing", "timelog", "lifts"):
         ids = [r["id"] for r in rows(name) if isinstance(r.get("id"), str) and r["id"]]
         dupes = len({i for i in ids if ids.count(i) > 1})
         warn(name, dupes, "id(s) are shared by more than one entry, so editing or deleting by id only reaches "

@@ -145,7 +145,7 @@ def facts(year: int) -> Dict[str, Any]:
     caps = _rows("load_capsules")
     f["capsules_written"] = sum(1 for r in caps if _in(r.get("created"), year))
     f["capsules_next_year"] = sum(1 for r in caps if _in(r.get("open_on"), year + 1))
-    for key, module in (("vehicles", "vehicles"), ("meters", "meters")):
+    for key, module in (("vehicles", "vehicles"), ("meters", "meters"), ("investments", "investments"), ("events", "events"), ("jobsearch", "jobsearch"), ("checklists", "checklists"), ("writing", "writing"), ("timetracking", "timetracking"), ("strength", "strength")):
         try:
             f[key] = __import__(module).year_lines(year)
         except Exception:  # noqa: BLE001
@@ -201,6 +201,9 @@ def format_facts(f: Dict[str, Any]) -> str:
         add(f"- On the road: {'; '.join(f['vehicles'])}")
     if f.get("meters"):
         add(f"- At home: {'; '.join(f['meters'])}")
+    for key, label in (("investments", "Investments"), ("events", "Events hosted"), ("jobsearch", "Job search"), ("checklists", "Checklists"), ("writing", "Writing"), ("timetracking", "Client work"), ("strength", "Training")):
+        if f.get(key):
+            add(f"- {label}: {'; '.join(f[key])}")
     if f["subs_cancelled"]:
         add(f"- Subscriptions cancelled: {', '.join(f['subs_cancelled'][:6])} ({f['subs_saved_monthly']:.2f}/month less)")
     if f["capsules_written"] or f["capsules_next_year"]:

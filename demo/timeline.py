@@ -21,7 +21,8 @@ DEFAULT_DAYS = 7
 MAX_DAYS = 90
 MAX_LINES = 120
 KINDS = ("tasks", "priorities", "blocks", "library", "trips", "reviews", "wheel", "decisions", "waiting",
-         "experiments", "health", "focus", "practice", "meetings", "lifelist")
+         "experiments", "health", "focus", "practice", "meetings", "lifelist",
+         "investments", "events", "jobs", "checklists", "writing", "invoices", "lifts")
 
 Event = Tuple[str, str, str]  # (date, kind, text)
 
@@ -167,6 +168,13 @@ SOURCES: Dict[str, Callable[[str, str], List[Event]]] = {
     "tasks": _tasks, "priorities": _priorities, "blocks": _blocks, "library": _library, "trips": _trips,
     "reviews": _reviews, "wheel": _wheel, "decisions": _decisions, "waiting": _waiting,
     "experiments": _experiments, "health": _health, "focus": _focus, "practice": _practice, "meetings": _meetings, "lifelist": _lifelist,
+    "investments": lambda first, last: __import__("investments").timeline_events(first, last),
+    "events": lambda first, last: __import__("events").timeline_events(first, last),
+    "jobs": lambda first, last: __import__("jobsearch").timeline_events(first, last),
+    "checklists": lambda first, last: __import__("checklists").timeline_events(first, last),
+    "writing": lambda first, last: __import__("writing").timeline_events(first, last),
+    "invoices": lambda first, last: __import__("timetracking").timeline_events(first, last),
+    "lifts": lambda first, last: __import__("strength").timeline_events(first, last),
 }
 
 
