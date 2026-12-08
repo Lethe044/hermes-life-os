@@ -111,6 +111,13 @@ VEHICLES_FILE = HERMES_DIR / "vehicles.json"
 METERS_FILE = HERMES_DIR / "meters.json"
 PETS_FILE = HERMES_DIR / "pets.json"
 INVENTORY_FILE = HERMES_DIR / "inventory.json"
+PORTFOLIO_FILE = HERMES_DIR / "portfolio.json"
+EVENTS_FILE = HERMES_DIR / "events.json"
+APPLICATIONS_FILE = HERMES_DIR / "applications.json"
+CHECKLISTS_FILE = HERMES_DIR / "checklists.json"
+WRITING_FILE = HERMES_DIR / "writing.json"
+TIMELOG_FILE = HERMES_DIR / "timelog.json"
+LIFTS_FILE = HERMES_DIR / "lifts.json"
 
 
 def _profile_dir(profile: Optional[str]) -> Path:
@@ -147,6 +154,7 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     global WISHES_FILE, BELONGINGS_FILE, CAPSULES_FILE, WINS_FILE, ENERGY_FILE, SKILLS_FILE
     global YEARREVIEWS_FILE, INTENTIONS_FILE, PRINCIPLES_FILE, GROUPS_FILE, MEETINGS_FILE
     global SHUTDOWNS_FILE, LIFELIST_FILE, VEHICLES_FILE, METERS_FILE, PETS_FILE, INVENTORY_FILE
+    global PORTFOLIO_FILE, EVENTS_FILE, APPLICATIONS_FILE, CHECKLISTS_FILE, WRITING_FILE, TIMELOG_FILE, LIFTS_FILE
 
     ACTIVE_PROFILE = profile or "default"
     HERMES_DIR = _profile_dir(ACTIVE_PROFILE)
@@ -222,6 +230,13 @@ def set_active_profile(profile: Optional[str] = None) -> Path:
     METERS_FILE = HERMES_DIR / "meters.json"
     PETS_FILE = HERMES_DIR / "pets.json"
     INVENTORY_FILE = HERMES_DIR / "inventory.json"
+    PORTFOLIO_FILE = HERMES_DIR / "portfolio.json"
+    EVENTS_FILE = HERMES_DIR / "events.json"
+    APPLICATIONS_FILE = HERMES_DIR / "applications.json"
+    CHECKLISTS_FILE = HERMES_DIR / "checklists.json"
+    WRITING_FILE = HERMES_DIR / "writing.json"
+    TIMELOG_FILE = HERMES_DIR / "timelog.json"
+    LIFTS_FILE = HERMES_DIR / "lifts.json"
 
     HERMES_DIR.mkdir(parents=True, exist_ok=True)
     return HERMES_DIR
@@ -461,6 +476,20 @@ def load_pets() -> List:  return _load(PETS_FILE, [])
 def save_pets(x):  _save(PETS_FILE, x)
 def load_inventory() -> List:  return _load(INVENTORY_FILE, [])
 def save_inventory(x):  _save(INVENTORY_FILE, x)
+def load_portfolio() -> List:  return _load(PORTFOLIO_FILE, [])
+def save_portfolio(x):  _save(PORTFOLIO_FILE, x)
+def load_events() -> List:  return _load(EVENTS_FILE, [])
+def save_events(x):  _save(EVENTS_FILE, x)
+def load_applications() -> List:  return _load(APPLICATIONS_FILE, [])
+def save_applications(x):  _save(APPLICATIONS_FILE, x)
+def load_checklists() -> List:  return _load(CHECKLISTS_FILE, [])
+def save_checklists(x):  _save(CHECKLISTS_FILE, x)
+def load_writing() -> List:  return _load(WRITING_FILE, [])
+def save_writing(x):  _save(WRITING_FILE, x)
+def load_timelog() -> List:  return _load(TIMELOG_FILE, [])
+def save_timelog(x):  _save(TIMELOG_FILE, x)
+def load_lifts() -> List:  return _load(LIFTS_FILE, [])
+def save_lifts(x):  _save(LIFTS_FILE, x)
 
 
 # ---------------------------------------------------------------------------
@@ -552,6 +581,13 @@ DATA_STORES: Dict[str, tuple] = {
     "meters":        ("METERS_FILE",          "load_meters", "save_meters", list),
     "pets":          ("PETS_FILE",            "load_pets", "save_pets", list),
     "inventory":     ("INVENTORY_FILE",       "load_inventory", "save_inventory", list),
+    "portfolio":     ("PORTFOLIO_FILE",       "load_portfolio", "save_portfolio", list),
+    "events":        ("EVENTS_FILE",          "load_events", "save_events", list),
+    "applications":  ("APPLICATIONS_FILE",    "load_applications", "save_applications", list),
+    "checklists":    ("CHECKLISTS_FILE",      "load_checklists", "save_checklists", list),
+    "writing":       ("WRITING_FILE",         "load_writing", "save_writing", list),
+    "timelog":       ("TIMELOG_FILE",         "load_timelog", "save_timelog", list),
+    "lifts":         ("LIFTS_FILE",           "load_lifts", "save_lifts", list),
 }
 
 

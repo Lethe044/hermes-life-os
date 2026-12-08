@@ -2,6 +2,47 @@
 
 All notable changes to Hermes Life OS, newest first. The latest releases are also summarised in the [README](README.md#whats-new).
 
+**v1.64.0 - Seven New Fronts**
+- New **investments**: `add_holding`, `log_trade` (buy, sell, dividend), `update_price`,
+  `get_portfolio`, `set_target_allocation`, `suggest_rebalance`, `delete_trade` and
+  `delete_holding`. Prices are entered by you, never fetched. Average cost basis, realized and
+  unrealized gains, dividends, allocation by asset class against your targets, and a nudge when
+  a price is stale or the allocation drifts more than 5 points.
+- New **event planning**: `add_event`, `add_event_guests` ("Ayse +1"), `set_rsvp` (with diets),
+  `add_event_task` (a real task due a number of days before), `log_event_cost` (also logged as an
+  expense), `get_event`, `update_event` and `delete_event`. The event page shows the countdown,
+  guests by answer, the headcount, diets, to-dos and the budget; unanswered guests are nudged in
+  the last week.
+- New **job search**: `add_application`, `move_application` (saved, applied, screening,
+  interview, offer, accepted, rejected, withdrawn), `log_application_note`, `get_applications`
+  (a pipeline with response and interview rates and applications with no news for 14 days),
+  `get_application`, `update_application` and `delete_application`. Follow-ups (10 days after
+  applying by default) and interviews show in the agenda, the week ahead and a nudge.
+- New **checklists**: `create_checklist`, `start_checklist`, `check_items` (by number, range,
+  words or all), `get_checklist`, `update_checklist`, `abandon_checklist_run` and
+  `delete_checklist`. A checklist is a template; each use is a run with its own ticks, and a
+  checklist with `every_days` is reminded when it is due again.
+- New **writing projects**: `add_writing_project`, `log_words` (words written, or the
+  manuscript's total), `get_writing_progress` (pace needed for the deadline, on track or behind,
+  streak, best day, projected finish and a 14-day chart), `update_writing_project` and
+  `delete_writing_project`.
+- New **time tracking and invoices**: `add_client` (hourly rate), `start_timer`, `stop_timer`,
+  `log_time`, `get_timesheet` (hours per client and project, unbilled value), `create_invoice`
+  (numbered per year, from unbilled billable time), `mark_invoice_paid` (also logged as income),
+  `get_invoices`, `delete_time_entry` and `delete_client`. Overdue invoices and long-running
+  timers are nudged.
+- New **strength training**: `log_lift` (sets as text: "3x5 @ 80", "80x5, 82.5x5", "5x5x100"),
+  `get_lift_progress`, `get_personal_records`, `get_training_volume` and `delete_lift`. Every
+  session is checked for records (heaviest weight, best estimated 1RM, most reps at a weight),
+  and lifts you have stopped doing are nudged.
+- All seven are part of the agenda, nudges, week ahead, life timeline (kinds investments,
+  events, jobs, checklists, writing, invoices, lifts), year review, search, trash, export,
+  backups, profiles, the health check and repair hints.
+- `export_calendar` gains ten sections: vehicle services, pet care and birthdays, lent things due
+  back, time capsules, waiting list decisions, events, job follow-ups, checklists, writing
+  deadlines and invoice due dates, all with stable ids.
+- 385 new tests - suite grew from 5754 to 6139.
+
 **v1.63.0 - Care at Home**
 - New **pet care**: `add_pet` (species, birthday), `log_pet_weight` and `log_pet_care`
   (vaccinations, treatments, vet visits, grooming and notes; `every_months` makes one repeat).

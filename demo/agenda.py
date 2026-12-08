@@ -152,7 +152,8 @@ def build_agenda() -> str:
                           ("Ready to decide:", "wishes"), ("Lent things due back:", "belongings"),
                           ("Time capsules:", "capsules"), ("Practice behind:", "skills"),
                           ("Intentions:", "intentions"), ("Principle of the day:", "playbook"),
-                          ("Vehicle service:", "vehicles"), ("Pet care:", "pets")):
+                          ("Vehicle service:", "vehicles"), ("Pet care:", "pets"),
+                          ("Portfolio:", "investments"), ("Events:", "events"), ("Job search:", "jobsearch"), ("Checklists:", "checklists"), ("Writing:", "writing"), ("Time tracking:", "timetracking")):
         try:
             lines = __import__(module).agenda_lines()
         except Exception:  # noqa: BLE001

@@ -13,11 +13,13 @@ id) is filed in trash.json as one entry per call and store. Covered: whole
 entries of tasks, notes, people, subscriptions, savings goals, debts,
 countdowns, supplies, time blocks, objectives, recipes, planned meals, trips,
 chores, expiry dates, routines, gift ideas, decisions, waiting list items, belongings, time capsules, wins, energy ratings, skills (with their
-practice log), year reviews, intentions, principles, shared expense groups, meetings, life list items, vehicles, meters, pets, inventory items and lists (including
+practice log), year reviews, intentions, principles, shared expense groups, meetings, life list items, vehicles, meters, pets, inventory items, holdings, events, job applications,
+checklists, writing projects, time entries, clients, lift sessions and lists (including
 `clear_done_tasks`, `clear_checked_items`, `remove_list_items` and
 `delete_list`). Not covered: logged entries (use `undo_last_log`), parts of an
 entry (a key result, a packing item, a practice session, a
-shared expense, a fill-up, a meter reading, a pet's weight or care entry) and habits, goals, budgets, reminders and
+shared expense, a fill-up, a meter reading, a pet's weight or care entry, an investment
+trade) and habits, goals, budgets, reminders and
 templates.
 
 Stored in trash.json as {"id", "store", "tool", "deleted", "label", "count",
@@ -63,6 +65,14 @@ WATCHED: Dict[str, tuple] = {
     "delete_life_list_item": ("lifelist",),
     "delete_vehicle": ("vehicles",), "delete_meter": ("meters",),
     "delete_pet": ("pets",), "delete_inventory_item": ("inventory",),
+    "delete_holding": ("portfolio",),
+    "delete_event": ("events",),
+    "delete_application": ("applications",),
+    "delete_checklist": ("checklists",),
+    "delete_writing_project": ("writing",),
+    "delete_time_entry": ("timelog",),
+    "delete_client": ("timelog",),
+    "delete_lift": ("lifts",),
 }
 NOUNS = {"tasks": "task", "notes": "note", "people": "person", "subscriptions": "subscription", "savings": "savings goal",
          "debts": "debt", "countdowns": "countdown", "supplies": "supply", "timeblocks": "time block", "okrs": "objective",
@@ -74,8 +84,10 @@ NOUNS = {"tasks": "task", "notes": "note", "people": "person", "subscriptions": 
          "wins": "win", "energy": "energy rating", "skills": "skill",
          "yearreviews": "year review", "intentions": "intention", "principles": "principle",
          "groups": "shared expense group", "meetings": "meeting", "lifelist": "life list item", "vehicles": "vehicle", "meters": "meter",
-         "pets": "pet", "inventory": "inventory item"}
-_LABEL_KEYS = ("name", "title", "text", "idea", "what", "who", "symptom", "front", "week", "category", "activity")
+         "pets": "pet", "inventory": "inventory item",
+         "portfolio": "holding", "events": "event", "applications": "job application", "checklists": "checklist", "writing": "writing project", "timelog": "time tracking entry", "lifts": "lift session"}
+_LABEL_KEYS = ("name", "title", "text", "idea", "what", "who", "symptom", "front", "week", "category", "activity",
+               "company", "exercise", "project", "number")
 
 
 def _storage():

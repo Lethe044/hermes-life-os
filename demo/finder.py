@@ -4,7 +4,7 @@ Hermes Life OS - Search Everything
 One search over all the planner data that is kept as lists of entries: tasks,
 notes, lists, people, subscriptions, savings goals, debts, countdowns, supplies,
 symptoms, recipes, the meal plan, trips (with their packing and itinerary),
-objectives, time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library items, inbox items, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, vehicles and their services, meters, pets and their care notes, the home inventory, reminders, habits and goals. Every word of the query
+objectives, time blocks, chores, expiry dates, routines, gift ideas, decisions, priorities, library items, inbox items, weekly reviews, flashcards, accounts, projects, waiting items, experiments, tripwires, time budgets, the buy waiting list, belongings, time capsule titles, wins, energy ratings, skills, year reviews, intentions, principles, shared expense groups, meetings, the life list, day notes, vehicles and their services, meters, pets and their care notes, the home inventory, investments, events, job applications, checklists, writing projects, clients and invoices, lift sessions, reminders, habits and goals. Every word of the query
 has to appear somewhere in an entry (any case); results are grouped by area, an
 entry whose main name matches comes first, and each line carries the id to use
 with the tool of that area. Logged entries (meals, sleep, spending and so on)
@@ -164,6 +164,20 @@ SOURCES: Dict[str, Tuple[str, Callable, Callable, Callable]] = {
     "inventory": _spec("load_inventory", lambda r: _s(r.get("name")),
                        lambda r: [_s(r.get("serial")), _s(r.get("notes")), _s(r.get("receipt"))],
                        lambda r: f"{_s(r.get('name'))} ({_s(r.get('room'))})"),
+    "portfolio": _spec("load_portfolio", lambda r: __import__("investments").search_text(r), lambda r: [],
+                     lambda r: __import__("investments").search_label(r)),
+    "events": _spec("load_events", lambda r: __import__("events").search_text(r), lambda r: [],
+                     lambda r: __import__("events").search_label(r)),
+    "applications": _spec("load_applications", lambda r: __import__("jobsearch").search_text(r), lambda r: [],
+                     lambda r: __import__("jobsearch").search_label(r)),
+    "checklists": _spec("load_checklists", lambda r: __import__("checklists").search_text(r), lambda r: [],
+                     lambda r: __import__("checklists").search_label(r)),
+    "writing": _spec("load_writing", lambda r: __import__("writing").search_text(r), lambda r: [],
+                     lambda r: __import__("writing").search_label(r)),
+    "timelog": _spec("load_timelog", lambda r: __import__("timetracking").search_text(r), lambda r: [],
+                     lambda r: __import__("timetracking").search_label(r)),
+    "lifts": _spec("load_lifts", lambda r: __import__("strength").search_text(r), lambda r: [],
+                     lambda r: __import__("strength").search_label(r)),
     "recs": _spec("load_recs", lambda r: _s(r.get("message")), lambda r: [_s(r.get("note")), _s(r.get("metric"))],
                   lambda r: f"{_s(r.get('message'))} ({_s(r.get('status'))})"),
     "reminders": _spec("load_reminders", lambda r: _s(r.get("text")), lambda r: [],

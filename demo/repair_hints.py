@@ -435,6 +435,13 @@ def _inventory(r):
                 f"update_inventory_item(item={r['id']!r}, fields={{'room': 'other', 'value': '', 'purchased': ''}})")
 
 
+def _hooked(module):
+    """A repair check from a module's own repair_hint(row)."""
+    def check(r):
+        return __import__(module).repair_hint(r)
+    return check
+
+
 def _trash(r):
     import storage
     if r.get("store") not in storage.DATA_STORES or r.get("store") == "trash" or not isinstance(r.get("rows"), list):
@@ -465,6 +472,13 @@ CHECKS: List[Tuple[str, Check]] = [
     ("shutdowns", _shutdowns), ("lifelist", _lifelist),
     ("vehicles", _vehicles), ("meters", _meters),
     ("pets", _pets), ("inventory", _inventory),
+    ("portfolio", _hooked("investments")),
+    ("events", _hooked("events")),
+    ("applications", _hooked("jobsearch")),
+    ("checklists", _hooked("checklists")),
+    ("writing", _hooked("writing")),
+    ("timelog", _hooked("timetracking")),
+    ("lifts", _hooked("strength")),
 ]
 
 
